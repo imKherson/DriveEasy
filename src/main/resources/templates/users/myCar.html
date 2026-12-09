@@ -1,0 +1,165 @@
+
+<!-- for user manage posted cars edit, deactivate, delete -->
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Cars - DriveEasy Motors</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <style>
+    .car-card {
+        transition: transform 0.3s;
+    }
+    .car-card:hover {
+        transform: translateY(-3px);
+    }
+    .car-image {
+        height: 200px;
+        object-fit: cover;
+    }
+    .badge-active { background: linear-gradient(90deg, #10b981, #059669); }
+    .badge-inactive { background-color: #6b7280; }
+  </style>
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container my-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">My Cars</h2>
+      <p class="text-muted mb-0">Manage your car listings</p>
+    </div>
+
+    <div class="d-flex gap-2">
+      <a th:href="@{/cars/add}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-2"></i>Post New Car
+      </a>
+      <a th:href="@{/users/dashboard}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left me-2"></i>Dashboard
+      </a>
+    </div>
+  </div>
+
+  <div th:if="${message}" class="alert alert-success alert-dismissible fade show" role="alert">
+    <i class="bi bi-check-circle-fill me-2"></i>
+    <span th:text="${message}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+
+  <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    <span th:text="${error}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+
+  <div th:if="${cars.isEmpty()}" class="text-center py-5">
+    <i class="bi bi-car-front text-muted" style="font-size: 5rem;"></i>
+    <h4 class="mt-4 text-muted">You haven't posted any cars yet</h4>
+    <p class="text-muted">Start selling your car today!</p>
+    <a th:href="@{/cars/add}" class="btn btn-primary btn-lg mt-3">
+      <i class="bi bi-plus-circle me-2"></i>Post Your First Car
+    </a>
+  </div>
+
+  <div class="row" th:if="${!cars.isEmpty()}">
+    <div class="col-md-4 mb-4" th:each="car : ${cars}">
+      <div class="card car-card shadow-sm h-100">
+        <div class="position-relative">
+          <img th:if="${car.imageUrl != null}"
+               th:src="${car.imageUrl}"
+               class="card-img-top car-image"
+               th:alt="${car.make + ' ' + car.model}">
+          <img th:unless="${car.imageUrl != null}"
+               src="https://via.placeholder.com/400x200?text=No+Image"
+               class="card-img-top car-image"
+               alt="No image">
+
+          <div class="position-absolute top-0 end-0 m-2">
+            <span class="badge"
+                  th:classappend="${car.status == 'ACTIVE' ? 'badge-active' : (car.status == 'SOLD' ? 'bg-danger' : 'badge-inactive')}"
+                  th:text="${car.status}">Status</span>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <h5 class="card-title mb-2" th:text="${car.make + ' ' + car.model}">Car Name</h5>
+
+          <div class="mb-3">
+            <p class="text-muted mb-1">
+              <i class="bi bi-calendar me-1"></i>
+              <span th:text="${car.registrationYear}">Year</span>
+            </p>
+            <p class="text-muted mb-1" th:if="${car.mileage != null}">
+              <i class="bi bi-speedometer me-1"></i>
+              <span th:text="${#numbers.formatInteger(car.mileage, 0, 'COMMA')}">0</span> km
+            </p>
+            <h4 class="text-primary mb-0">
+              RM <span th:text="${#numbers.formatDecimal(car.price, 0, 'COMMA', 2, 'POINT')}">Price</span>
+            </h4>
+          </div>
+
+          <p class="text-muted small mb-3">
+            <i class="bi bi-clock me-1"></i>
+            Posted: <span th:text="${#temporals.format(car.createdAt, 'dd MMM yyyy')}">Date</span>
+          </p>
+
+          <div class="d-grid gap-2">
+            <a th:href="@{/cars/detail/{id}(id=${car.id})}" class="btn btn-sm btn-outline-primary">
+              <i class="bi bi-eye me-1"></i>View Details
+            </a>
+
+            <div class="btn-group">
+              <a th:href="@{/cars/edit/{id}(id=${car.id})}" class="btn btn-sm btn-outline-warning">
+                <i class="bi bi-pencil me-1"></i>Edit
+              </a>
+              <a th:href="@{/users/receiveBid}" class="btn btn-sm btn-outline-info">
+                <i class="bi bi-inbox me-1"></i>View Bids
+              </a>
+            </div>
+
+            <!-- Deactivate (POST) -->
+            <form th:if="${car.status == 'ACTIVE'}"
+                  th:action="@{/cars/deactivate/{id}(id=${car.id})}"
+                  method="post"
+                  onsubmit="return confirm('Deactivate this listing?')">
+              <button type="submit" class="btn btn-sm btn-outline-secondary w-100">
+                <i class="bi bi-pause-circle me-1"></i>Deactivate
+              </button>
+            </form>
+
+            <!-- Activate (POST) -->
+            <form th:if="${car.status == 'INACTIVE'}"
+                  th:action="@{/cars/user/activate/{id}(id=${car.id})}"
+                  method="post"
+                  onsubmit="return confirm('Activate this listing?')">
+              <button type="submit" class="btn btn-sm btn-outline-success w-100">
+                <i class="bi bi-play-circle me-1"></i>Activate
+              </button>
+            </form>
+
+            <!-- Delete (POST) -->
+            <form th:action="@{/cars/delete/{id}(id=${car.id})}"
+                  method="post"
+                  onsubmit="return confirm('Are you sure? This cannot be undone!')">
+              <button type="submit" class="btn btn-sm btn-outline-danger w-100">
+                <i class="bi bi-trash me-1"></i>Delete
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

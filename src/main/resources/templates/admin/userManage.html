@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Users - DriveEasy Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link rel="stylesheet" th:href="@{/css/admin-modern.css}">
+</head>
+<body>
+
+<div class="admin-shell">
+  <div th:replace="~{fragments/adminSidebar :: sidebar('users')}"></div>
+
+  <main class="admin-main">
+    <div th:replace="~{fragments/adminSidebar :: topbar}"></div>
+
+    <div class="page-header-block">
+      <h1>Manage Users</h1>
+      <p>Manage platform accounts, activation status, and administrator privileges</p>
+    </div>
+
+    <div th:if="${message}" class="alert alert-primary alert-dismissible fade show rounded-3 border-0 shadow-sm" role="alert">
+      <i class="bi bi-check-circle-fill me-2"></i><span th:text="${message}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show rounded-3 border-0 shadow-sm" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${error}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- 黑、白、蓝统计卡片 -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="hero-kpi-card kpi-dark">
+          <div class="kpi-top-row">
+            <span>Total Users</span>
+            <span class="kpi-icon-circle"><i class="bi bi-people-fill"></i></span>
+          </div>
+          <div class="kpi-big-number" th:text="${users != null ? users.size() : 0}">0</div>
+          <div class="kpi-sub-text">All registered accounts</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="hero-kpi-card kpi-white">
+          <div class="kpi-top-row">
+            <span>Active Accounts</span>
+            <span class="kpi-icon-circle"><i class="bi bi-person-check-fill"></i></span>
+          </div>
+          <div class="kpi-big-number" th:text="${users != null ? #lists.size(users.?[isActive == true]) : 0}">0</div>
+          <div class="kpi-sub-text">Enabled and able to sign in</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="hero-kpi-card kpi-blue">
+          <div class="kpi-top-row">
+            <span>Administrators</span>
+            <span class="kpi-icon-circle"><i class="bi bi-shield-lock-fill"></i></span>
+          </div>
+          <div class="kpi-big-number" th:text="${users != null ? #lists.size(users.?[role == 'ADMIN']) : 0}">0</div>
+          <div class="kpi-sub-text">Users with console access</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 用户列表表格 -->
+    <div class="table-panel-card">
+      <div class="table-panel-header">
+        <h6 class="fw-bold mb-0">All Registered Users</h6>
+        <form th:action="@{/admin/search-users}" method="get" class="d-flex gap-2">
+          <input type="text" name="searchTerm" class="form-control form-control-sm rounded-pill px-3"
+                 th:value="${searchTerm}" placeholder="Search username or email...">
+          <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3">Search</button>
+          <a th:if="${searchTerm != null && !searchTerm.isEmpty()}" th:href="@{/admin/userManage}"
+             class="btn btn-sm btn-outline-secondary rounded-pill px-3">Reset</a>
+        </form>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table modern-table mb-0">
+          <thead>
+          <tr>
+            <th>ID</th>
+            <th>User</th>
+            <th>Phone</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:if="${users == null || users.isEmpty()}">
+            <td colspan="6" class="text-center py-5 text-muted">No users found</td>
+          </tr>
+          <tr th:each="u : ${users}">
+            <td class="text-muted fw-semibold" th:text="'#' + ${u.id}">#1</td>
+            <td>
+              <a th:href="@{/admin/user/{id}(id=${u.id})}" class="fw-bold text-dark text-decoration-none"
+                 th:text="${u.username}">username</a>
+              <div class="small text-muted" th:text="${u.email}">email@example.com</div>
+            </td>
+            <td th:text="${u.phoneNumber != null ? u.phoneNumber : '-'}">-</td>
+            <td>
+                            <span class="badge rounded-pill"
+                                  th:classappend="${u.role == 'ADMIN'} ? 'bg-dark text-white' : 'bg-primary bg-opacity-10 text-primary'"
+                                  th:text="${u.role}">USER</span>
+            </td>
+            <td>
+                            <span class="badge rounded-pill"
+                                  th:classappend="${u.isActive} ? 'bg-primary' : 'bg-secondary'"
+                                  th:text="${u.isActive} ? 'Active' : 'Inactive'">Active</span>
+            </td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
+                <a th:href="@{/admin/user/{id}(id=${u.id})}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                  Details
+                </a>
+
+                <form th:if="${u.isActive}" th:action="@{/admin/deactivate-user/{id}(id=${u.id})}" method="post" class="d-inline">
+                  <button type="submit" class="btn btn-sm btn-outline-dark rounded-pill px-3"
+                          onclick="return confirm('Deactivate this user account?')">
+                    Deactivate
+                  </button>
+                </form>
+                <form th:unless="${u.isActive}" th:action="@{/admin/activate-user/{id}(id=${u.id})}" method="post" class="d-inline">
+                  <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3">
+                    Activate
+                  </button>
+                </form>
+
+                <form th:if="${u.role != 'ADMIN'}" th:action="@{/admin/promote/{id}(id=${u.id})}" method="post" class="d-inline">
+                  <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill px-3"
+                          onclick="return confirm('Promote this user to ADMIN?')">
+                    Promote
+                  </button>
+                </form>
+                <form th:if="${u.role == 'ADMIN' && u.username != #authentication.name}"
+                      th:action="@{/admin/demote/{id}(id=${u.id})}" method="post" class="d-inline">
+                  <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill px-3"
+                          onclick="return confirm('Demote this admin to USER?')">
+                    Demote
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script th:inline="javascript">
+  function markAllNotificationsRead(event) {
+      event.stopPropagation();
+      const csrfHeader = /*[[${_csrf.headerName}]]*/ 'X-CSRF-TOKEN';
+      const csrfToken = /*[[${_csrf.token}]]*/ '';
+      fetch('/notifications/mark-all-read', { method: 'POST', headers: { [csrfHeader]: csrfToken } })
+          .then(res => { if (res.ok) { const b = document.getElementById('notifBadge'); if (b) b.remove(); } });
+  }
+</script>
+</body>
+</html>

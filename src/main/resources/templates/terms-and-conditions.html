@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms &amp; Conditions - DriveEasy Motors</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/term.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <h1><i class="bi bi-file-earmark-check me-2"></i>Terms &amp; Conditions</h1>
+        <p>Please read these terms carefully before listing a vehicle, submitting a bid, or booking a test drive on DriveEasy Motors.</p>
+    </div>
+</section>
+
+<!-- Main Content -->
+<div class="content-section">
+    <div class="last-updated">
+        <span><strong>Effective Date:</strong> January 1, 2026</span>
+        <span><strong>Last Updated:</strong> December 2026</span>
+        <span><strong>Governing Law:</strong> Laws of Malaysia</span>
+    </div>
+
+    <h2 class="section-title">1. Acceptance of Terms</h2>
+    <p class="content-text">
+        By accessing or using the DriveEasy website and services operated by <strong>DriveEasy Sdn. Bhd.</strong>, you agree to be bound by these Terms &amp; Conditions and our <a th:href="@{/privacy-policy}">Privacy Policy</a>. If you do not agree with any part of these terms, please refrain from using the platform.
+    </p>
+
+    <h2 class="section-title">2. User Accounts &amp; Eligibility</h2>
+    <ul class="content-list">
+        <li>You must be at least <strong>18 years old</strong> and legally capable of entering into binding agreements in Malaysia to register an account.</li>
+        <li>You agree to provide accurate, current, and complete contact information during registration and keep your profile updated.</li>
+        <li>You are responsible for maintaining the confidentiality of your password and all activities carried out under your account.</li>
+        <li>DriveEasy reserves the right to suspend or deactivate accounts that violate platform rules, submit spam bids, or post fraudulent listings.</li>
+    </ul>
+
+    <h2 class="section-title">3. Vehicle Listings &amp; Seller Obligations</h2>
+    <p class="content-text">
+        When posting a vehicle for sale on DriveEasy, sellers represent and warrant that:
+    </p>
+    <ul class="content-list">
+        <li>You are the legal owner of the vehicle or have explicit authorization from the registered owner to sell it.</li>
+        <li>All vehicle details—including make, model, registration year, mileage, asking price in Ringgit Malaysia (RM), and condition description—are truthful and not misleading.</li>
+        <li>Uploaded photos must depict the actual vehicle being offered for sale and must not infringe third-party copyrights.</li>
+        <li>Administrators reserve the right to deactivate any listing that contains inaccurate information or violates Malaysian laws.</li>
+    </ul>
+
+    <h2 class="section-title">4. Bidding Rules &amp; Vehicle Sale Closure</h2>
+    <div class="highlight-box">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <strong>Binding Intent:</strong> Submitting a bid represents a genuine offer to purchase the vehicle at your specified Ringgit Malaysia (RM) price, subject to physical inspection and seller acceptance.
+    </div>
+    <ul class="content-list">
+        <li><strong>No Self-Bidding:</strong> Sellers are strictly prohibited from placing bids on their own listed vehicles.</li>
+        <li><strong>Minimum Bid Threshold:</strong> All submitted bids must be at least <strong>50% of the seller's listed asking price</strong>, and a buyer may only hold one active (<em>Pending</em>) bid per vehicle at a time.</li>
+        <li><strong>Automatic Closure Upon Acceptance:</strong> Once a seller or authorized administrator accepts a bid, the vehicle status automatically changes to <strong>SOLD</strong>, all other pending bids on that vehicle are automatically closed, and unapproved test drive requests are cancelled.</li>
+        <li>Buyers may update or withdraw their bid only while its status remains <em>Pending</em>.</li>
+    </ul>
+
+    <h2 class="section-title">5. Test Drive Appointments</h2>
+    <ul class="content-list">
+        <li><strong>Driver's License Requirement:</strong> Anyone attending an approved test drive must hold a valid Malaysian Competent Driving Licence (CDL) or recognized international driving permit.</li>
+        <li><strong>Approval &amp; Slot Availability:</strong> Test drive requests are subject to availability (one booking per time slot) and require administrator approval before the appointment is confirmed.</li>
+        <li><strong>Cancellation &amp; Rescheduling:</strong> Users may edit or cancel test drive bookings while they are still in <em>Pending</em> status.</li>
+        <li>DriveEasy is not liable for any accidents, traffic offenses, or vehicle damage occurring during offline test drives conducted between buyers and sellers.</li>
+    </ul>
+
+    <h2 class="section-title">6. Platform Role &amp; Limitation of Liability</h2>
+    <p class="content-text">
+        DriveEasy acts solely as an online venue connecting prospective buyers and sellers. We do not take ownership of listed vehicles, guarantee mechanical condition, or process direct financial payments between parties.
+    </p>
+    <p class="content-text">
+        Buyers and sellers are strongly advised to conduct thorough physical inspections, verify vehicle chassis/engine numbers, complete mandatory <strong>PUSPAKOM</strong> inspections, and execute official ownership transfer procedures at <strong>Jabatan Pengangkutan Jalan (JPJ)</strong> before exchanging funds.
+    </p>
+
+    <div class="contact-box">
+        <h3>Need Clarification on Our Terms?</h3>
+        <p class="text-muted mb-2">
+            For inquiries regarding platform policies, disputes, or account moderation, reach out to our team:
+        </p>
+        <p class="mb-3">
+            <strong>DriveEasy Sdn. Bhd.</strong> &bull; Johor Bahru, Malaysia<br>
+            Email: <a href="mailto:info@driveeasy.com">info@driveeasy.com</a> &bull; Phone: +60 12-345 6789
+        </p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a th:href="@{/}" class="back-btn"><i class="bi bi-house me-2"></i>Back to Home</a>
+            <a th:href="@{/privacy-policy}" class="back-btn" style="background: #374151;"><i class="bi bi-shield-lock me-2"></i>Privacy Policy</a>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

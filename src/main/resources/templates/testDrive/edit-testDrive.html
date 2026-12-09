@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Test Drive - DriveEasy Motors</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link rel="stylesheet" th:href="@{/css/TDrive.css}">
+</head>
+
+<body>
+
+<div class="container form-container">
+  <div class="d-flex gap-2 mb-4">
+    <a th:href="@{/testDrives/my-bookings}" class="btn btn-secondary">
+      <i class="bi bi-arrow-left me-2"></i>Back to My Test Drives
+    </a>
+  </div>
+
+  <div class="text-center mb-5">
+    <h1 class="display-5 fw-bold">Edit Test Drive</h1>
+    <p class="lead text-muted">Update your test drive appointment details</p>
+  </div>
+
+  <div class="row">
+    <!-- Car Information -->
+    <div class="col-lg-6 mb-4">
+      <div class="card shadow h-100">
+        <div class="card-body p-4">
+          <h4 class="mb-3">
+            <i class="bi bi-car-front me-2"></i>Car Details
+          </h4>
+
+          <img th:if="${car.imageUrl != null}"
+               th:src="${car.imageUrl}"
+               class="img-fluid rounded mb-3"
+               th:alt="${car.make + ' ' + car.model}">
+
+          <h3 th:text="${car.make + ' ' + car.model}">Car Name</h3>
+
+          <div class="mt-4">
+            <p class="mb-3">
+              <i class="bi bi-calendar3 me-2"></i>
+              <strong>Year:</strong> <span th:text="${car.registrationYear}">2020</span>
+            </p>
+            <p class="mb-3" th:if="${car.mileage != null}">
+              <i class="bi bi-speedometer me-2"></i>
+              <strong>Mileage:</strong> <span th:text="${#numbers.formatInteger(car.mileage, 0, 'COMMA')}">0</span> km
+            </p>
+            <p class="mb-3">
+              <i class="bi bi-cash-coin me-2"></i>
+              <strong>Price:</strong> RM <span th:text="${#numbers.formatDecimal(car.price, 0, 'COMMA', 2, 'POINT')}">0</span>
+            </p>
+            <p class="mb-0">
+              <i class="bi bi-person me-2"></i>
+              <strong>Seller:</strong> <span th:text="${car.seller.username}">Seller</span>
+            </p>
+          </div>
+
+          <!-- Current Booking Status -->
+          <div class="alert alert-warning mt-4">
+            <h6 class="alert-heading">
+              <i class="bi bi-clock-history me-2"></i>Current Booking
+            </h6>
+            <p class="mb-2">
+              <strong>Date:</strong> <span th:text="${#temporals.format(testDrive.appointmentDate, 'MMMM dd, yyyy')}"></span>
+            </p>
+            <p class="mb-2">
+              <strong>Time:</strong> <span th:text="${testDrive.appointmentTime}"></span>
+            </p>
+            <p class="mb-0">
+              <strong>Status:</strong>
+              <span class="badge bg-warning text-dark" th:text="${testDrive.status}">PENDING</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Form -->
+    <div class="col-lg-6">
+      <div class="card shadow h-100">
+        <div class="card-body p-4">
+          <!-- Error Messages -->
+          <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+
+          <!-- Success Messages -->
+          <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <span th:text="${success}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+
+          <h4 class="mb-4">
+            <i class="bi bi-pencil-square me-2"></i>Update Appointment
+          </h4>
+
+          <form th:action="@{/testDrives/edit/{id}(id=${testDrive.id})}" th:object="${testDrive}" method="post">
+
+            <!-- Appointment Date -->
+            <div class="mb-4">
+              <label for="appointmentDate" class="form-label fw-bold">
+                Preferred Date *
+              </label>
+              <input type="date" class="form-control form-control-lg" id="appointmentDate"
+                     th:field="*{appointmentDate}" required
+                     th:min="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}">
+              <small class="text-muted">Select a new date for your test drive</small>
+            </div>
+
+            <!-- Appointment Time -->
+            <div class="mb-4">
+              <label for="appointmentTime" class="form-label fw-bold">
+                Preferred Time *
+              </label>
+              <select class="form-select form-select-lg" id="appointmentTime"
+                      th:field="*{appointmentTime}" required>
+                <option value="">Select time slot</option>
+                <option value="09:00">09:00 AM</option>
+                <option value="10:00">10:00 AM</option>
+                <option value="11:00">11:00 AM</option>
+                <option value="12:00">12:00 PM</option>
+                <option value="14:00">02:00 PM</option>
+                <option value="15:00">03:00 PM</option>
+                <option value="16:00">04:00 PM</option>
+                <option value="17:00">05:00 PM</option>
+              </select>
+              <small class="text-muted">Choose your preferred time slot</small>
+            </div>
+
+            <!-- Notes -->
+            <div class="mb-4">
+              <label for="notes" class="form-label fw-bold">
+                Additional Notes (Optional)
+              </label>
+              <textarea class="form-control" id="notes" th:field="*{notes}"
+                        rows="4" placeholder="Any special requests or questions..."></textarea>
+              <small class="text-muted">Update any special requirements or notes</small>
+            </div>
+
+            <!-- Important Information -->
+            <div class="alert alert-info">
+              <h6 class="alert-heading">
+                <i class="bi bi-info-circle-fill me-2"></i>Important Information
+              </h6>
+              <ul class="mb-0 small">
+                <li>You can only edit pending test drives</li>
+              </ul>
+            </div>
+
+            <!-- Buttons -->
+            <div class="d-flex gap-3">
+              <button type="submit" class="btn btn-warning">
+                <i class="bi bi-check-circle me-2"></i>Update Test Drive
+              </button>
+              <a th:href="@{/users/myTestDrive}" class="btn btn-outline-secondary">
+                <i class="bi bi-x-circle me-2"></i>Cancel
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

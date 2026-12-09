@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us - DriveEasy Motors</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <style>
+    body {
+        background-color: #f4f7fb;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: #111827;
+    }
+    /* 带两侧留白容器的 About Us 主题大图横幅 */
+    .about-hero-banner {
+        position: relative;
+        border-radius: 24px;
+        overflow: hidden;
+        min-height: 320px;
+        display: flex;
+        align-items: center;
+        padding: 48px 52px;
+        color: #ffffff;
+        background-image: linear-gradient(105deg, rgba(15, 23, 42, 0.86) 0%, rgba(15, 23, 42, 0.58) 55%, rgba(0, 114, 255, 0.35) 100%),
+                          url('https://images.unsplash.com/photo-1562141961-b5d1855d7f30?auto=format&fit=crop&w=1600&q=85');
+        background-size: cover;
+        background-position: center;
+        box-shadow: 0 18px 38px rgba(15, 23, 42, 0.14);
+    }
+    .about-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 20px;
+        padding: 28px;
+        height: 100%;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .about-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 26px rgba(0, 114, 255, 0.08);
+    }
+    .feature-icon-box {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: #eff6ff;
+        color: #0072ff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.35rem;
+        margin-bottom: 18px;
+    }
+    @media (max-width: 767px) {
+        .about-hero-banner {
+            padding: 34px 26px;
+            min-height: 260px;
+        }
+    }
+  </style>
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<!-- 外层 Container 控制左右留白 -->
+<div class="container my-4 my-md-5" style="max-width: 1140px;">
+
+  <!-- 顶部图片横幅：About DriveEasy Motors -->
+  <div class="about-hero-banner mb-5">
+    <div style="max-width: 640px;">
+            <span class="badge bg-primary rounded-pill px-3 py-2 mb-3 fw-semibold">
+                <i class="bi bi-award-fill me-1"></i>Trusted Automotive Marketplace
+            </span>
+      <h1 class="fw-bolder mb-3" style="font-size: 2.5rem; letter-spacing: -0.6px;">
+        About DriveEasy Motors
+      </h1>
+      <p class="mb-0 text-white text-opacity-90 fs-6" style="line-height: 1.65;">
+        Connecting verified car sellers and confident buyers across Malaysia through transparent bidding, instant test-drive scheduling, and inspected vehicles.
+      </p>
+    </div>
+  </div>
+
+  <!-- 品牌故事与核心数据 -->
+  <div class="row g-4 align-items-center mb-5">
+    <div class="col-lg-6">
+      <div class="about-card">
+        <span class="text-primary fw-bold small text-uppercase" style="letter-spacing: 0.6px;">Our Mission</span>
+        <h3 class="fw-bold mt-2 mb-3">Making Every Car Purchase Simple &amp; Transparent</h3>
+        <p class="text-muted mb-3" style="line-height: 1.7;">
+          Founded in Johor Bahru, DriveEasy Motors eliminates the guesswork of buying and selling pre-owned vehicles. Whether you are upgrading your daily commuter or listing your performance sedan, our platform gives you full visibility over pricing and history.
+        </p>
+        <p class="text-muted mb-0" style="line-height: 1.7;">
+          Buyers can book showroom test drives online in seconds and submit direct price offers, while sellers manage bids cleanly from a single dashboard.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="row g-3">
+        <div class="col-6">
+          <div class="about-card text-center py-4" style="background: #14181f; color: #ffffff; border-color: #14181f;">
+            <h2 class="fw-bolder text-primary mb-1" style="font-size: 2.2rem;">100%</h2>
+            <div class="small text-white-50">Verified Listings</div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="about-card text-center py-4">
+            <h2 class="fw-bolder text-dark mb-1" style="font-size: 2.2rem;">24/7</h2>
+            <div class="small text-muted">Online Bidding &amp; Booking</div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="about-card text-center py-4">
+            <h2 class="fw-bolder text-dark mb-1" style="font-size: 2.2rem;">0%</h2>
+            <div class="small text-muted">Hidden Platform Fees</div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="about-card text-center py-4" style="background: #0072ff; color: #ffffff; border-color: #0072ff;">
+            <h2 class="fw-bolder mb-1" style="font-size: 2.2rem;">JB &amp; MY</h2>
+            <div class="small text-white text-opacity-85">Nationwide Coverage</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 三大核心优势卡片 -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-4">
+      <div class="about-card">
+        <div class="feature-icon-box"><i class="bi bi-shield-check"></i></div>
+        <h5 class="fw-bold mb-2">Inspected &amp; Verified Cars</h5>
+        <p class="text-muted small mb-0" style="line-height: 1.6;">
+          Every vehicle listing goes through admin moderation to ensure accurate mileage, registration year, and clear seller records.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="about-card">
+        <div class="feature-icon-box"><i class="bi bi-calendar2-check"></i></div>
+        <h5 class="fw-bold mb-2">Instant Test Drive Slots</h5>
+        <p class="text-muted small mb-0" style="line-height: 1.6;">
+          Pick your preferred date and time slot directly on any vehicle page and receive real-time confirmation notifications.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="about-card">
+        <div class="feature-icon-box"><i class="bi bi-cash-coin"></i></div>
+        <h5 class="fw-bold mb-2">Direct Fair Bidding</h5>
+        <p class="text-muted small mb-0" style="line-height: 1.6;">
+          Submit transparent offers directly to vehicle owners with instant status updates once a deal is accepted.
+        </p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

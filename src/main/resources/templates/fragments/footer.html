@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>DriveEasy</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+    }
+  </style>
+</head>
+<body>
+
+<div th:fragment="footer">
+  <footer style="background-color: #1f2937; color: #ffffff; padding: 60px 40px 30px; margin-top: auto;">
+    <div style="max-width: 1400px; margin: 0 auto;">
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 40px; margin-bottom: 40px;">
+
+        <!-- Company info -->
+        <div>
+          <h3 style="font-size: 24px; font-weight: bold; margin-bottom: 16px; background: linear-gradient(90deg, #00c6ff, #0099ff, #0072ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            DriveEasy
+          </h3>
+          <p style="color: #9ca3af; line-height: 1.6; margin-bottom: 20px;">
+            Your trusted partner in finding quality used cars. We connect buyers with their dream vehicles at competitive prices.
+          </p>
+
+          <div style="display: flex; gap: 16px;">
+            <!-- Instagram -->
+            <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer"
+               style="width: 40px; height: 40px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; overflow: hidden; text-decoration: none;">
+              <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRJigDhy3_qSjypIM002iimN6uu3bMsj31rzw&s"
+                   alt="Instagram" style="width: 24px; height: 24px; object-fit: contain;">
+            </a>
+
+            <!-- Facebook -->
+            <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer"
+               style="width: 40px; height: 40px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; overflow: hidden; text-decoration: none;">
+              <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQiXN9xSEe8unzPBEQOeAKXd9Q55efGHGB9BA&s"
+                   alt="Facebook" style="width: 24px; height: 24px; object-fit: contain;">
+            </a>
+          </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div>
+          <h4 style="font-size: 18px; font-weight: 600; margin-bottom: 20px; color: #ffffff;">Quick Links</h4>
+          <ul style="list-style: none; padding: 0; margin: 0;">
+            <li style="margin-bottom: 12px;"><a th:href="@{/}" style="color: #9ca3af; text-decoration: none;">Home</a></li>
+            <li style="margin-bottom: 12px;"><a th:href="@{/cars/search}" style="color: #9ca3af; text-decoration: none;">Cars</a></li>
+            <li style="margin-bottom: 12px;"><a th:href="@{/about}" style="color: #9ca3af; text-decoration: none;">About Us</a></li>
+            <li style="margin-bottom: 12px;"><a th:href="@{/contact}" style="color: #9ca3af; text-decoration: none;">Contact Us</a></li>
+          </ul>
+        </div>
+
+        <!-- Contact Info -->
+        <div>
+          <h4 style="font-size: 18px; font-weight: 600; margin-bottom: 20px; color: #ffffff;">Contact Us</h4>
+          <div style="color: #9ca3af; line-height: 1.8;">
+            <p style="margin-bottom: 12px;">Johor Bahru, Malaysia</p>
+            <p style="margin-bottom: 12px;">+60 12-345 6789</p>
+            <p style="margin-bottom: 12px;">info@driveeasy.com</p>
+            <p>Mon - Sat: 9AM - 6PM</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Bar -->
+      <div style="border-top: 1px solid #374151; padding-top: 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+        <p style="color: #9ca3af; font-size: 14px; margin: 0;">© 2026 DriveEasy Sdn.Bhd</p>
+        <div style="display: flex; gap: 24px;">
+          <a th:href="@{/privacy-policy}" style="color: #9ca3af; text-decoration: none; font-size: 14px;">Privacy Policy</a>
+          <a th:href="@{/terms-and-conditions}" style="color: #9ca3af; text-decoration: none; font-size: 14px;">Terms of Service</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+</body>
+</html>

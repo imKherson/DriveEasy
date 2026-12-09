@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Profile - DriveEasy Motors</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link rel="stylesheet" th:href="@{/css/navbar.css}">
+
+  <style>
+    .form-container {
+        max-width: 700px;
+        margin: 40px auto;
+    }
+    .btn-update {
+        background: linear-gradient(90deg, #00c6ff, #0072ff);
+        color: white;
+        padding: 12px 40px;
+        font-weight: 600;
+    }
+    .btn-update:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 114, 255, 0.3);
+        color: white;
+    }
+  </style>
+
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container form-container">
+  <div class="text-center mb-5">
+    <h1 class="display-6 fw-bold">Edit Profile</h1>
+    <p class="lead text-muted">Update your personal information</p>
+  </div>
+
+  <div class="card shadow">
+    <div class="card-body p-5">
+      <!-- Error Messages -->
+      <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+
+      <!-- Edit Profile Form -->
+      <form th:action="@{/users/editProfile}" th:object="${user}" method="post">
+
+        <!-- Full Name -->
+        <div class="mb-4">
+          <label for="userName" class="form-label fw-bold">
+            <i class="bi bi-person me-2"></i>Username
+          </label>
+          <input type="text" class="form-control form-control-lg" id="username"
+                 th:field="*{username}" placeholder="Enter your username" required>
+        </div>
+
+        <!-- Email -->
+        <div class="mb-4">
+          <label for="email" class="form-label fw-bold">
+            <i class="bi bi-envelope me-2"></i>Email Address *
+          </label>
+          <input type="email" class="form-control form-control-lg" id="email"
+                 th:field="*{email}" placeholder="your@email.com" required>
+          <small class="text-muted">We'll never share your email with anyone else</small>
+        </div>
+
+        <!-- Phone Number -->
+        <div class="mb-4">
+          <label for="phoneNumber" class="form-label fw-bold">
+            <i class="bi bi-telephone me-2"></i>Phone Number
+          </label>
+          <input type="tel" class="form-control form-control-lg" id="phoneNumber"
+                 th:field="*{phoneNumber}" placeholder="+60 12-345 6789">
+          <small class="text-muted">Optional - Helps buyers contact you</small>
+        </div>
+
+        <!-- Address -->
+        <div class="mb-4">
+          <label for="address" class="form-label fw-bold">
+            <i class="bi bi-geo-alt me-2"></i>Address
+          </label>
+          <textarea class="form-control" id="address" th:field="*{address}"
+                    rows="3" placeholder="Enter your address"></textarea>
+          <small class="text-muted">Optional</small>
+        </div>
+
+        <!-- Read-only fields -->
+        <div class="alert alert-info">
+          <h6 class="alert-heading">
+            <i class="bi bi-info-circle-fill me-2"></i>Account Information
+          </h6>
+          <p class="mb-0"><strong>Role:</strong> <span th:text="${user.role}">Role</span></p>
+          <small class="text-muted">Role cannot be changed</small>
+        </div>
+
+        <!-- Buttons -->
+        <div class="d-flex gap-3">
+          <button type="submit" class="btn btn-update">
+            <i class="bi bi-check-circle me-2"></i>Update Profile
+          </button>
+          <a th:href="@{/users/profile}" class="btn btn-outline-secondary">
+            <i class="bi bi-x-circle me-2"></i>Cancel
+          </a>
+          <a th:href="@{/users/forgotPassword}" class="btn btn-outline-warning ms-auto">
+            <i class="bi bi-key me-2"></i>Change Password
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

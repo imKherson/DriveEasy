@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Submit Bid - DriveEasy Motors</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+  <style>
+    .form-container {
+        max-width: 900px;
+        margin: 40px auto;
+    }
+    .car-info-card {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        border-radius: 12px;
+        padding: 30px;
+    }
+    .btn-submit-bid {
+        background: linear-gradient(90deg, #10b981, #059669);
+        color: white;
+        padding: 12px 40px;
+        font-weight: 600;
+    }
+    .btn-submit-bid:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        color: white;
+    }
+    .bid-card {
+        border-left: 4px solid #10b981;
+    }
+    .highest-bid {
+        background: linear-gradient(90deg, #fbbf24, #f59e0b);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container form-container">
+  <div class="d-flex gap-2">
+    <button onclick="history.back()" class="btn btn-secondary">
+      <i class="bi bi-arrow-left me-2"></i>Back
+    </button>
+  </div>
+  <div class="text-center mb-5">
+    <h1 class="display-5 fw-bold">Submit Your Bid</h1>
+    <p class="lead text-muted">Make an offer for this car</p>
+  </div>
+
+  <div class="row">
+    <!-- Car Information -->
+    <div class="col-lg-6 mb-4">
+      <div class="card shadow h-100">
+        <div class="card-body p-4">
+          <h4 class="mb-3">
+            <i class="bi bi-car-front-fill me-2"></i>Car Details
+          </h4>
+
+          <img th:if="${car.imageUrl != null}"
+               th:src="${car.imageUrl}"
+               class="img-fluid rounded mb-3"
+               th:alt="${car.make + ' ' + car.model}">
+
+          <h3 th:text="${car.make + ' ' + car.model}">Car Name</h3>
+
+          <div class="mt-4">
+            <p class="mb-3">
+              <i class="bi bi-calendar3 me-2"></i>
+              <strong>Year:</strong> <span th:text="${car.registrationYear}">2020</span>
+            </p>
+            <p class="mb-3">
+              <i class="bi bi-cash-coin me-2"></i>
+              <strong>Asking Price:</strong> RM <span th:text="${#numbers.formatDecimal(car.price, 0, 'COMMA', 2, 'POINT')}">0</span>
+            </p>
+            <p class="mb-0">
+              <i class="bi bi-person me-2"></i>
+              <strong>Seller:</strong> <span th:text="${car.seller.username}">Seller</span>
+            </p>
+          </div>
+
+          <!-- Existing Bids Info -->
+          <div class="mt-4 pt-3 border-top"
+               th:if="${highestBid != null}">
+            <h5 class="mb-2">Current Highest Bid</h5>
+            <h3 class="mb-0 text-primary">
+              RM <span th:text="${#numbers.formatDecimal(highestBid.bidAmount, 0, 'COMMA', 2, 'POINT')}">0</span>
+            </h3>
+          </div>
+
+          <!-- Existing Bids List -->
+          <div class="mt-3" th:if="${!existingBids.isEmpty()}">
+            <div class="border-top pt-3">
+              <h6 class="fw-bold mb-3">
+                <i class="bi bi-list-ol me-2"></i>Recent Bids (<span th:text="${existingBids.size()}">0</span>)
+              </h6>
+              <div class="small">
+                <div class="d-flex justify-content-between mb-2" th:each="bid, iterStat : ${existingBids}" th:if="${iterStat.index < 5}">
+                  <span class="text-muted">Bid #<span th:text="${iterStat.index + 1}">1</span></span>
+                  <span class="fw-bold">RM <span th:text="${#numbers.formatDecimal(bid.bidAmount, 0, 'COMMA', 2, 'POINT')}">0</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bid Form -->
+    <div class="col-lg-6">
+      <div class="card shadow h-100">
+        <div class="card-body p-4">
+          <!-- Error Messages -->
+          <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+
+          <h4 class="mb-4">
+            <i class="bi bi-cash-stack me-2"></i>Your Bid
+          </h4>
+
+          <form th:action="@{/submitBid/submit/{carId}(carId=${car.id})}" th:object="${bid}" method="post">
+
+            <!-- Bid Amount -->
+            <div class="mb-4">
+              <label for="bidAmount" class="form-label fw-bold">
+                Your Bid Amount (RM)
+              </label>
+              <div class="input-group input-group-lg">
+                <span class="input-group-text">RM</span>
+                <input type="number" class="form-control" id="bidAmount"
+                       th:field="*{bidAmount}"
+                       placeholder="Enter your offer"
+                       step="0.01" min="0.01" required>
+              </div>
+              <small class="text-muted">
+                Asking price: RM <span th:text="${#numbers.formatDecimal(car.price, 0, 'COMMA', 2, 'POINT')}">0</span>
+                <span th:if="${highestBid != null}">
+                  | Highest bid: RM <span th:text="${#numbers.formatDecimal(highestBid.bidAmount, 0, 'COMMA', 2, 'POINT')}">0</span>
+                </span>
+              </small>
+            </div>
+
+            <!-- Bid Tips -->
+            <div class="alert alert-info">
+              <h6 class="alert-heading">
+                <i class="bi bi-lightbulb-fill me-2"></i>Bidding Tips
+              </h6>
+              <ul class="mb-0 small">
+                <li>Your bid will be reviewed by the seller</li>
+                <li>You can update your bid if it's still pending</li>
+              </ul>
+            </div>
+
+            <!-- Important Notice -->
+            <div class="alert alert-warning">
+              <i class="bi bi-exclamation-triangle-fill me-2"></i>
+              <strong>Note:</strong> By submitting this bid, you're making a serious offer.
+              The seller may accept, reject, or negotiate with you.
+            </div>
+
+            <!-- Buttons -->
+            <div class="d-flex gap-3">
+              <button type="submit" class="btn btn-submit-bid">
+                <i class="bi bi-check-circle me-2"></i>Submit Bid
+              </button>
+              <a th:href="@{/cars/detail/{id}(id=${car.id})}" class="btn btn-outline-secondary">
+                <i class="bi bi-x-circle me-2"></i>Cancel
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

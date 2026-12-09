@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us - DriveEasy Motors</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <style>
+    body {
+        background-color: #f4f7fb;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: #111827;
+    }
+    /* 带两侧留白容器的 Contact Us 主题横幅 */
+    .contact-hero-banner {
+        position: relative;
+        border-radius: 24px;
+        overflow: hidden;
+        min-height: 310px;
+        display: flex;
+        align-items: center;
+        padding: 46px 52px;
+        color: #ffffff;
+        background-image: linear-gradient(105deg, rgba(15, 23, 42, 0.90) 0%, rgba(15, 23, 42, 0.72) 52%, rgba(0, 114, 255, 0.25) 100%),
+                          url('https://static.vecteezy.com/system/resources/previews/014/549/640/large_2x/contact-us-via-email-phone-or-office-location-communicate-with-customer-or-client-business-information-or-channel-for-business-contact-concept-businessman-with-telephone-email-and-location-pin-vector.jpg');
+        background-size: cover;
+        background-position: right center;
+        box-shadow: 0 18px 38px rgba(15, 23, 42, 0.14);
+    }
+    .contact-panel-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 22px;
+        padding: 30px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+    }
+    .contact-dark-sidebar {
+        background: #14181f;
+        color: #ffffff;
+        border-radius: 22px;
+        padding: 30px;
+        height: 100%;
+        box-shadow: 0 14px 30px rgba(20, 24, 31, 0.14);
+    }
+    .contact-item-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: rgba(59, 130, 246, 0.18);
+        color: #60a5fa;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        flex-shrink: 0;
+    }
+    @media (max-width: 767px) {
+        .contact-hero-banner {
+            padding: 34px 26px;
+            min-height: 250px;
+        }
+    }
+  </style>
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<!-- 外层 Container 控制左右留白 -->
+<div class="container my-4 my-md-5" style="max-width: 1140px;">
+
+  <!-- 顶部图片横幅：Get In Touch -->
+  <div class="contact-hero-banner mb-5">
+    <div style="max-width: 580px;">
+            <span class="badge bg-primary rounded-pill px-3 py-2 mb-3 fw-semibold">
+                <i class="bi bi-headset me-1"></i>Customer &amp; Showroom Support
+            </span>
+      <h1 class="fw-bolder mb-3" style="font-size: 2.5rem; letter-spacing: -0.6px;">
+        Get In Touch
+      </h1>
+      <p class="mb-0 text-white text-opacity-90 fs-6" style="line-height: 1.65;">
+        Have questions about a listed vehicle, test drive scheduling, or selling your car on DriveEasy? Our team is ready to assist you.
+      </p>
+    </div>
+  </div>
+
+  <!-- Flash Message -->
+  <div th:if="${message}" class="alert alert-primary alert-dismissible fade show rounded-3 border-0 shadow-sm mb-4" role="alert">
+    <i class="bi bi-check-circle-fill me-2"></i><span th:text="${message}">Message sent!</span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+
+  <div class="row g-4">
+    <!-- 左侧：深炭黑联系信息卡片 -->
+    <div class="col-lg-5">
+      <div class="contact-dark-sidebar d-flex flex-column justify-content-between">
+        <div>
+          <h4 class="fw-bold mb-2">Showroom &amp; Office</h4>
+          <p class="text-white-50 small mb-4">
+            Visit our Johor Bahru hub for vehicle inspections and scheduled test drives.
+          </p>
+
+          <div class="d-flex align-items-start gap-3 mb-4">
+            <div class="contact-item-icon"><i class="bi bi-geo-alt-fill"></i></div>
+            <div>
+              <div class="fw-semibold">Address</div>
+              <div class="small text-white-50">No. 88, Jalan Skudai, 81200 Johor Bahru, Johor, Malaysia</div>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-start gap-3 mb-4">
+            <div class="contact-item-icon"><i class="bi bi-telephone-fill"></i></div>
+            <div>
+              <div class="fw-semibold">Phone &amp; WhatsApp</div>
+              <div class="small text-white-50">+60 7-555 8899 / +60 12-345 6789</div>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-start gap-3 mb-4">
+            <div class="contact-item-icon"><i class="bi bi-envelope-fill"></i></div>
+            <div>
+              <div class="fw-semibold">Email Support</div>
+              <div class="small text-white-50">support@driveeasy.com.my</div>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-start gap-3">
+            <div class="contact-item-icon"><i class="bi bi-clock-fill"></i></div>
+            <div>
+              <div class="fw-semibold">Operating Hours</div>
+              <div class="small text-white-50">Mon – Sun: 9:30 AM – 6:30 PM</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-top border-secondary border-opacity-25">
+          <a th:href="@{/cars/search}" class="btn btn-primary w-100 rounded-pill fw-semibold">
+            <i class="bi bi-car-front me-2"></i>Browse Available Cars
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧：在线留言表单 -->
+    <div class="col-lg-7">
+      <div class="contact-panel-card h-100">
+        <h4 class="fw-bold mb-1">Send Us a Message</h4>
+        <p class="text-muted small mb-4">Fill out the form below and an advisor will reply within 1 business day.</p>
+
+        <form th:action="@{/contact}" method="post" onsubmit="handleContactSubmit(event)">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="fullName" class="form-label fw-semibold small">Full Name *</label>
+              <input type="text" class="form-control rounded-3" id="fullName" name="fullName"
+                     placeholder="Your name" required>
+            </div>
+
+            <div class="col-md-6">
+              <label for="email" class="form-label fw-semibold small">Email Address *</label>
+              <input type="email" class="form-control rounded-3" id="email" name="email"
+                     placeholder="you@example.com" required>
+            </div>
+
+            <div class="col-md-6">
+              <label for="phone" class="form-label fw-semibold small">Phone Number</label>
+              <input type="text" class="form-control rounded-3" id="phone" name="phone"
+                     placeholder="e.g., 012-3456789">
+            </div>
+
+            <div class="col-md-6">
+              <label for="subject" class="form-label fw-semibold small">Topic *</label>
+              <select class="form-select rounded-3" id="subject" name="subject" required>
+                <option value="General Inquiry">General Inquiry</option>
+                <option value="Test Drive Assistance">Test Drive Assistance</option>
+                <option value="Selling My Vehicle">Selling My Vehicle</option>
+                <option value="Bidding & Payment">Bidding &amp; Payment</option>
+              </select>
+            </div>
+
+            <div class="col-12">
+              <label for="messageBody" class="form-label fw-semibold small">Message *</label>
+              <textarea class="form-control rounded-3" id="messageBody" name="message" rows="4"
+                        placeholder="Tell us how we can help you..." required></textarea>
+            </div>
+
+            <div class="col-12 text-end pt-2">
+              <button type="submit" class="btn btn-primary rounded-pill px-5 py-2 fw-semibold">
+                <i class="bi bi-send-fill me-2"></i>Send Message
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <div id="contactSuccessToast" class="alert alert-success mt-3 mb-0 rounded-3 d-none">
+          <i class="bi bi-check-circle-fill me-2"></i>Thank you! Your message has been received by our team.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  function handleContactSubmit(event) {
+      event.preventDefault();
+      const toast = document.getElementById('contactSuccessToast');
+      if (toast) {
+          toast.classList.remove('d-none');
+      }
+      event.target.reset();
+  }
+</script>
+</body>
+</html>

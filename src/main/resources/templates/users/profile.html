@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile - DriveEasy Motors</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <style>
+    body {
+        background-color: #f5f7fa;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .profile-dark-card {
+        background: #14181f;
+        color: #ffffff;
+        border-radius: 22px;
+        padding: 28px;
+        box-shadow: 0 14px 30px rgba(20, 24, 31, 0.14);
+    }
+    .profile-white-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 22px;
+        padding: 28px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+    }
+    .icon-badge-dark {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: #14181f;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.05rem;
+    }
+  </style>
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container my-4 my-md-5" style="max-width: 1120px;">
+  <!-- 页面标题 -->
+  <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+    <div>
+      <h1 class="fw-bolder mb-1" style="font-size: 1.9rem; letter-spacing: -0.5px; color: #111827;">My Profile</h1>
+      <p class="text-muted mb-0 small">Manage your personal contact information and account security</p>
+    </div>
+    <a th:href="@{/users/dashboard}" class="btn btn-white border bg-white rounded-pill px-4 fw-semibold btn-sm shadow-sm">
+      <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+    </a>
+  </div>
+
+  <!-- Flash Messages -->
+  <div th:if="${message}" class="alert alert-primary alert-dismissible fade show rounded-3 border-0 shadow-sm" role="alert">
+    <i class="bi bi-check-circle-fill me-2"></i><span th:text="${message}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  <div th:if="${error}" class="alert alert-danger alert-dismissible fade show rounded-3 border-0 shadow-sm" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${error}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+
+  <div class="row g-4">
+    <!-- 左侧：深炭黑身份卡片（黑 + 蓝对比） -->
+    <div class="col-lg-4">
+      <div class="profile-dark-card h-100 d-flex flex-column justify-content-between">
+        <div>
+          <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold fs-4"
+                 style="width: 60px; height: 60px;">
+              <span th:text="${user != null && user.username != null ? #strings.toUpperCase(#strings.substring(user.username, 0, 1)) : 'U'}">U</span>
+            </div>
+            <div>
+              <h4 class="fw-bold mb-1 text-white" th:text="${user.username}">username</h4>
+              <span class="badge bg-primary rounded-pill px-3">
+                                <i class="bi bi-person-check-fill me-1"></i><span th:text="${user.role}">USER</span>
+                            </span>
+            </div>
+          </div>
+
+          <div class="border-top border-secondary border-opacity-25 pt-3 small">
+            <div class="d-flex justify-content-between py-2">
+              <span class="text-secondary">Account Status</span>
+              <span class="text-info fw-semibold" th:text="${user.isActive ? 'Active' : 'Inactive'}">Active</span>
+            </div>
+            <div class="d-flex justify-content-between py-2">
+              <span class="text-secondary">Email</span>
+              <span class="text-white text-truncate ms-2" style="max-width: 185px;" th:text="${user.email}">user@email.com</span>
+            </div>
+            <div class="d-flex justify-content-between py-2">
+              <span class="text-secondary">Phone</span>
+              <span class="text-white" th:text="${user.phoneNumber != null && !user.phoneNumber.isEmpty() ? user.phoneNumber : 'Not provided'}">-</span>
+            </div>
+            <div class="py-2">
+              <span class="text-secondary d-block mb-1">Address</span>
+              <span class="text-white-50" th:text="${user.address != null && !user.address.isEmpty() ? user.address : 'No address saved'}">-</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧：纯白圆角表单卡片（编辑资料 + 修改密码） -->
+    <div class="col-lg-8">
+      <!-- 1. 基本资料编辑 -->
+      <div class="profile-white-card mb-4">
+        <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+          <div class="icon-badge-dark"><i class="bi bi-person-lines-fill"></i></div>
+          <div>
+            <h5 class="fw-bold mb-0" style="color: #111827;">Personal Information</h5>
+            <small class="text-muted">Update your email address, contact number, and residential address</small>
+          </div>
+        </div>
+
+        <form th:action="@{/users/profile/update}" method="post">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small text-muted">Username (Read-only)</label>
+              <input type="text" class="form-control bg-light" th:value="${user.username}" readonly>
+            </div>
+
+            <div class="col-md-6">
+              <label for="email" class="form-label fw-semibold small">Email Address *</label>
+              <input type="email" class="form-control" id="email" name="email"
+                     th:value="${user.email}" required>
+            </div>
+
+            <div class="col-md-6">
+              <label for="phoneNumber" class="form-label fw-semibold small">Phone Number</label>
+              <input type="text" class="form-control" id="phoneNumber" name="phoneNumber"
+                     th:value="${user.phoneNumber}" placeholder="e.g., 012-3456789">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small text-muted">Account Role</label>
+              <input type="text" class="form-control bg-light" th:value="${user.role}" readonly>
+            </div>
+
+            <div class="col-12">
+              <label for="address" class="form-label fw-semibold small">Address</label>
+              <textarea class="form-control" id="address" name="address" rows="2"
+                        th:text="${user.address}" placeholder="Enter your address..."></textarea>
+            </div>
+
+            <div class="col-12 text-end pt-2">
+              <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                <i class="bi bi-check2 me-1"></i>Save Profile Changes
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- 2. 安全与修改密码 -->
+      <div class="profile-white-card">
+        <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+          <div class="icon-badge-dark"><i class="bi bi-shield-lock-fill"></i></div>
+          <div>
+            <h5 class="fw-bold mb-0" style="color: #111827;">Security &amp; Password</h5>
+            <small class="text-muted">Change your password regularly to keep your account secure</small>
+          </div>
+        </div>
+
+        <form th:action="@{/users/profile/change-password}" method="post">
+          <div class="row g-3">
+            <div class="col-12">
+              <label for="currentPassword" class="form-label fw-semibold small">Current Password *</label>
+              <input type="password" class="form-control" id="currentPassword" name="currentPassword" required>
+            </div>
+
+            <div class="col-md-6">
+              <label for="newPassword" class="form-label fw-semibold small">New Password *</label>
+              <input type="password" class="form-control" id="newPassword" name="newPassword"
+                     minlength="6" placeholder="Minimum 6 characters" required>
+            </div>
+
+            <div class="col-md-6">
+              <label for="confirmPassword" class="form-label fw-semibold small">Confirm New Password *</label>
+              <input type="password" class="form-control" id="confirmPassword" name="confirmPassword"
+                     minlength="6" required>
+            </div>
+
+            <div class="col-12 text-end pt-2">
+              <button type="submit" class="btn btn-dark rounded-pill px-4 fw-semibold">
+                <i class="bi bi-key me-1"></i>Update Password
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Page - DriveEasy Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/admin-modern.css}">
+</head>
+<body>
+
+<div class="admin-shell">
+    <div th:replace="~{fragments/adminSidebar :: sidebar('home')}"></div>
+
+    <main class="admin-main">
+        <div th:replace="~{fragments/adminSidebar :: topbar}"></div>
+
+        <div class="page-header-block">
+            <h1>Home Page</h1>
+            <p>
+                <span th:text="${activeCars}">0</span> active vehicles &bull;
+                <span th:text="${pendingTestDrives + pendingBids}">0</span> pending items to review
+            </p>
+        </div>
+
+        <!-- 黑、白、蓝三色 KPI 卡片 -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <a th:href="@{/admin/carManage}" class="text-decoration-none d-block h-100">
+                    <div class="hero-kpi-card kpi-dark">
+                        <div class="kpi-top-row">
+                            <span>Active vehicles</span>
+                            <span class="kpi-icon-circle"><i class="bi bi-car-front-fill"></i></span>
+                        </div>
+                        <div class="kpi-big-number">
+                            <span th:text="${activeCars}">0</span> <span class="fs-5 fw-normal text-secondary">of <span th:text="${totalCars}">0</span></span>
+                        </div>
+                        <div class="kpi-sub-text">Listed and available for buyer bidding</div>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-4">
+                <a th:href="@{/admin/userManage}" class="text-decoration-none d-block h-100">
+                    <div class="hero-kpi-card kpi-white">
+                        <div class="kpi-top-row">
+                            <span>Registered users</span>
+                            <span class="kpi-icon-circle"><i class="bi bi-people-fill"></i></span>
+                        </div>
+                        <div class="kpi-big-number" th:text="${totalUsers}">0</div>
+                        <div class="kpi-sub-text">Including <span th:text="${totalAdmins}">1</span> administrator account(s)</div>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-4">
+                <a th:href="@{/admin/testDriveManage}" class="text-decoration-none d-block h-100">
+                    <div class="hero-kpi-card kpi-blue">
+                        <div class="kpi-top-row">
+                            <span>To review</span>
+                            <span class="kpi-icon-circle"><i class="bi bi-inbox-fill"></i></span>
+                        </div>
+                        <div class="kpi-big-number" th:text="${pendingTestDrives + pendingBids}">0</div>
+                        <div class="kpi-sub-text">
+                            <span th:text="${pendingTestDrives}">0</span> test drives &bull; <span th:text="${pendingBids}">0</span> pending bids
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- 数据可视化图表区 -->
+        <div class="row g-3 mb-4">
+            <div class="col-lg-5">
+                <div class="module-card">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h6 class="fw-bold mb-0">Active Inventory by Brand</h6>
+                            <small class="text-muted">Current distribution across makes</small>
+                        </div>
+                        <span class="badge bg-light text-dark border">Live</span>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-center" style="height: 240px;">
+                        <div th:if="${brandLabels == null || brandLabels.isEmpty()}" class="text-center text-muted small">
+                            No active cars data available yet
+                        </div>
+                        <canvas th:if="${brandLabels != null && !brandLabels.isEmpty()}" id="brandChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="module-card">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h6 class="fw-bold mb-0">7-Day Activity Trend</h6>
+                            <small class="text-muted">Daily new bids &amp; test drive bookings</small>
+                        </div>
+                        <span class="badge bg-light text-dark border">Last 7 Days</span>
+                    </div>
+                    <div style="height: 240px;">
+                        <canvas id="activityTrendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 四大管理模块入口卡片 -->
+        <div class="row g-3">
+            <div class="col-md-6 col-xl-3">
+                <div class="module-card d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="module-icon-dark"><i class="bi bi-people-fill"></i></div>
+                            <div>
+                                <div class="fw-bold" style="font-size: 0.95rem;">Manage Users</div>
+                                <div class="text-muted" style="font-size: 0.76rem;">Accounts &amp; Roles</div>
+                            </div>
+                        </div>
+                        <p class="text-muted small mb-3">View registered buyers and sellers, toggle account activation, or assign admin permissions.</p>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <a th:href="@{/admin/userManage}" class="pill-action-btn pill-blue-active">Open Users</a>
+                        <div class="text-end">
+                            <div class="fw-bold small" th:text="${totalUsers}">0</div>
+                            <div class="text-muted" style="font-size: 0.68rem;">total users</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="module-card d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="module-icon-dark"><i class="bi bi-car-front-fill"></i></div>
+                            <div>
+                                <div class="fw-bold" style="font-size: 0.95rem;">Manage Cars</div>
+                                <div class="text-muted" style="font-size: 0.76rem;">Listings &amp; Status</div>
+                            </div>
+                        </div>
+                        <p class="text-muted small mb-3">Moderate vehicle listings, activate or deactivate listings, and review sold inventory.</p>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <a th:href="@{/admin/carManage}" class="pill-action-btn pill-blue-active">Open Cars</a>
+                        <div class="text-end">
+                            <div class="fw-bold small" th:text="${activeCars}">0</div>
+                            <div class="text-muted" style="font-size: 0.68rem;">active now</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="module-card d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="module-icon-dark"><i class="bi bi-calendar-check-fill"></i></div>
+                            <div>
+                                <div class="fw-bold" style="font-size: 0.95rem;">Test Drives</div>
+                                <div class="text-muted" style="font-size: 0.76rem;">Slot Approvals</div>
+                            </div>
+                        </div>
+                        <p class="text-muted small mb-3">Approve or reject incoming test drive appointments and add showroom remarks.</p>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <a th:href="@{/admin/testDriveManage}" class="pill-action-btn pill-blue-active">Review Slots</a>
+                        <div class="text-end">
+                            <div class="fw-bold small" th:text="${pendingTestDrives}">0</div>
+                            <div class="text-muted" style="font-size: 0.68rem;">pending</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="module-card d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="module-icon-dark"><i class="bi bi-cash-stack"></i></div>
+                            <div>
+                                <div class="fw-bold" style="font-size: 0.95rem;">Manage Bids</div>
+                                <div class="text-muted" style="font-size: 0.76rem;">Offers &amp; Deals</div>
+                            </div>
+                        </div>
+                        <p class="text-muted small mb-3">Monitor buyer price offers across all vehicles and oversee deal closures.</p>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <a th:href="@{/admin/bidManage}" class="pill-action-btn pill-blue-active">View Bids</a>
+                        <div class="text-end">
+                            <div class="fw-bold small" th:text="${pendingBids}">0</div>
+                            <div class="text-muted" style="font-size: 0.68rem;">pending</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    function markAllNotificationsRead(event) {
+        event.stopPropagation();
+        const csrfHeader = /*[[${_csrf.headerName}]]*/ 'X-CSRF-TOKEN';
+        const csrfToken = /*[[${_csrf.token}]]*/ '';
+        fetch('/notifications/mark-all-read', {
+            method: 'POST',
+            headers: { [csrfHeader]: csrfToken }
+        }).then(res => {
+            if (res.ok) {
+                const badge = document.getElementById('notifBadge');
+                if (badge) badge.remove();
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const brandLabels = /*[[${brandLabels}]]*/ [];
+        const brandCounts = /*[[${brandCounts}]]*/ [];
+        const brandCanvas = document.getElementById('brandChart');
+
+        if (brandCanvas && brandLabels.length > 0) {
+            new Chart(brandCanvas, {
+                type: 'doughnut',
+                data: {
+                    labels: brandLabels,
+                    datasets: [{
+                        data: brandCounts,
+                        backgroundColor: [
+                            '#14181f', '#2563eb', '#60a5fa', '#0284c7',
+                            '#334155', '#93c5fd', '#64748b', '#1d4ed8'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: { boxWidth: 12, padding: 12, font: { size: 12 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        const trendLabels = /*[[${trendLabels}]]*/ [];
+        const bidTrendData = /*[[${bidTrendData}]]*/ [];
+        const testDriveTrendData = /*[[${testDriveTrendData}]]*/ [];
+        const trendCanvas = document.getElementById('activityTrendChart');
+
+        if (trendCanvas) {
+            new Chart(trendCanvas, {
+                type: 'line',
+                data: {
+                    labels: trendLabels,
+                    datasets: [
+                        {
+                            label: 'New Bids',
+                            data: bidTrendData,
+                            borderColor: '#14181f',
+                            backgroundColor: 'rgba(20, 24, 31, 0.08)',
+                            tension: 0.35,
+                            fill: true,
+                            pointRadius: 4
+                        },
+                        {
+                            label: 'Test Drives',
+                            data: testDriveTrendData,
+                            borderColor: '#2563eb',
+                            backgroundColor: 'rgba(37, 99, 235, 0.14)',
+                            tension: 0.35,
+                            fill: true,
+                            pointRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1, precision: 0 }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'top' }
+                    }
+                }
+            });
+        }
+    });
+</script>
+</body>
+</html>

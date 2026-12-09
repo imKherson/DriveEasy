@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dashboard - DriveEasy Motors</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <style>
+        body {
+            background-color: #f4f7fb;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        /* 前台专属海蓝流光横幅（保留品牌渐变 DNA，增强层次） */
+        .user-hero-banner {
+            background: linear-gradient(125deg, #0052d4 0%, #0072ff 50%, #00c6ff 100%);
+            border-radius: 24px;
+            padding: 38px 42px;
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 18px 36px rgba(0, 114, 255, 0.18);
+        }
+        .user-hero-banner::after {
+            content: '';
+            position: absolute;
+            right: -60px;
+            top: -60px;
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 70%);
+            pointer-events: none;
+        }
+        /* 悬浮数据指标卡 */
+        .metric-float-card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+            transition: all 0.22s ease;
+            height: 100%;
+        }
+        .metric-float-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 28px rgba(0, 114, 255, 0.1);
+            border-color: #bfdbfe;
+        }
+        .metric-icon-pill {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+        }
+        /* 快捷操作矩阵瓷砖 */
+        .action-tile {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 20px;
+            text-decoration: none;
+            color: #0f172a;
+            transition: all 0.2s ease;
+            height: 100%;
+        }
+        .action-tile:hover {
+            transform: translateY(-3px);
+            border-color: #0072ff;
+            box-shadow: 0 10px 24px rgba(0, 114, 255, 0.09);
+            color: #0072ff;
+        }
+        .action-tile.tile-primary {
+            background: linear-gradient(135deg, #0061ff 0%, #0088ff 100%);
+            border-color: transparent;
+            color: #ffffff;
+        }
+        .action-tile.tile-primary:hover {
+            color: #ffffff;
+            box-shadow: 0 12px 26px rgba(0, 97, 255, 0.25);
+        }
+        .action-tile-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+        /* 右侧引导信息面板 */
+        .hub-side-panel {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 24px;
+            height: 100%;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.03);
+        }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container my-4 my-md-5" style="max-width: 1140px;">
+    <!-- 顶部迎宾渐变横幅 -->
+    <div class="user-hero-banner mb-4">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <span class="badge bg-white bg-opacity-25 text-white rounded-pill px-3 py-1 mb-2 fw-semibold">
+                    <i class="bi bi-stars me-1"></i>Personal Garage &amp; Activity Hub
+                </span>
+                <h1 class="fw-bolder mb-2" style="font-size: 2.15rem; letter-spacing: -0.5px;">
+                    Welcome back, <span sec:authentication="name">Driver</span>
+                </h1>
+                <p class="mb-0 text-white text-opacity-90" style="font-size: 0.98rem;">
+                    Manage your listed cars, track incoming buyer bids, and review your upcoming test drive bookings in one place.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <a th:href="@{/cars/add}" class="btn btn-light text-primary fw-bold rounded-pill px-4 py-2 shadow-sm">
+                    <i class="bi bi-plus-circle-fill me-2"></i>List a Car Now
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 三项核心数据悬浮卡片 -->
+    <div class="row g-3 g-md-4 mb-5">
+        <!-- 1. 已发布车辆 -->
+        <div class="col-md-4">
+            <div class="metric-float-card d-flex flex-column justify-content-between">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <span class="text-muted small fw-semibold text-uppercase" style="letter-spacing: 0.4px;">Cars Posted</span>
+                        <h2 class="fw-bolder mb-0 mt-1" style="font-size: 2.25rem; color: #0f172a;"
+                            th:text="${carsPosted != null ? carsPosted : 0}">0</h2>
+                    </div>
+                    <div class="metric-icon-pill" style="background: #eff6ff; color: #0072ff;">
+                        <i class="bi bi-car-front-fill"></i>
+                    </div>
+                </div>
+                <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+                    <span class="small text-muted">Active garage listings</span>
+                    <a th:href="@{/users/myCar}" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold">
+                        View My Cars <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. 试驾预约 -->
+        <div class="col-md-4">
+            <div class="metric-float-card d-flex flex-column justify-content-between">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <span class="text-muted small fw-semibold text-uppercase" style="letter-spacing: 0.4px;">Test Drives</span>
+                        <h2 class="fw-bolder mb-0 mt-1" style="font-size: 2.25rem; color: #0f172a;"
+                            th:text="${testDrivesBooked != null ? testDrivesBooked : 0}">0</h2>
+                    </div>
+                    <div class="metric-icon-pill" style="background: #ecfdf5; color: #059669;">
+                        <i class="bi bi-calendar-check-fill"></i>
+                    </div>
+                </div>
+                <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+                    <span class="small text-muted">Scheduled appointments</span>
+                    <a th:href="@{/users/myTestDrive}" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold">
+                        View Bookings <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. 我的出价 -->
+        <div class="col-md-4">
+            <div class="metric-float-card d-flex flex-column justify-content-between">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <span class="text-muted small fw-semibold text-uppercase" style="letter-spacing: 0.4px;">Bids Submitted</span>
+                        <h2 class="fw-bolder mb-0 mt-1" style="font-size: 2.25rem; color: #0f172a;"
+                            th:text="${bidsSubmitted != null ? bidsSubmitted : 0}">0</h2>
+                    </div>
+                    <div class="metric-icon-pill" style="background: #fffbeb; color: #d97706;">
+                        <i class="bi bi-cash-coin"></i>
+                    </div>
+                </div>
+                <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+                    <span class="small text-muted">Offers placed on cars</span>
+                    <a th:href="@{/users/myBid}" class="btn btn-sm btn-outline-warning text-dark rounded-pill px-3 fw-semibold">
+                        View Bids <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 下半部分：双栏工作台（左侧快捷动作矩阵 + 右侧账户与买卖家入口） -->
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold mb-0" style="color: #0f172a;">Quick Actions</h4>
+                <span class="text-muted small">Jump directly to common tasks</span>
+            </div>
+
+            <div class="row g-3">
+                <!-- 1. Post a Car -->
+                <div class="col-sm-6">
+                    <a th:href="@{/cars/add}" class="action-tile tile-primary">
+                        <div class="action-tile-icon bg-white bg-opacity-20 text-white">
+                            <i class="bi bi-plus-lg"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold fs-6">Post a Car</div>
+                            <div class="small text-white text-opacity-85">Upload photos &amp; list your vehicle</div>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- 2. Browse Cars -->
+                <div class="col-sm-6">
+                    <a th:href="@{/cars/search}" class="action-tile">
+                        <div class="action-tile-icon" style="background: #eff6ff; color: #0072ff;">
+                            <i class="bi bi-search"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold fs-6">Browse Cars</div>
+                            <div class="small text-muted">Explore verified used cars</div>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- 3. My Profile -->
+                <div class="col-sm-6">
+                    <a th:href="@{/users/profile}" class="action-tile">
+                        <div class="action-tile-icon" style="background: #f0f9ff; color: #0284c7;">
+                            <i class="bi bi-person-badge"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold fs-6">My Profile</div>
+                            <div class="small text-muted">Update contact details &amp; password</div>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- 4. Received Bids -->
+                <div class="col-sm-6">
+                    <a th:href="@{/users/receiveBid}" class="action-tile">
+                        <div class="action-tile-icon" style="background: #ecfdf5; color: #059669;">
+                            <i class="bi bi-inbox-fill"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold fs-6">Received Bids</div>
+                            <div class="small text-muted">Accept or decline buyer offers</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧：账户摘要与快捷通道 -->
+        <div class="col-lg-4">
+            <div class="hub-side-panel d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-1 fw-semibold">
+                            <i class="bi bi-shield-check me-1"></i>Verified Member
+                        </span>
+                    </div>
+                    <h5 class="fw-bold mb-2">Selling &amp; Buying Guide</h5>
+                    <p class="text-muted small mb-4">
+                        Keep your phone number and address up to date in your profile so buyers and showrooms can coordinate test drives smoothly.
+                    </p>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <a th:href="@{/users/profile}" class="btn btn-dark rounded-pill fw-semibold py-2">
+                        <i class="bi bi-gear me-2"></i>Manage Account Settings
+                    </a>
+                    <a th:href="@{/cars/search}" class="btn btn-light border rounded-pill fw-semibold py-2">
+                        Explore Marketplace
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

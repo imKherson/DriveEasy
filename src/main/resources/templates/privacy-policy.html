@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy - DriveEasy Motors</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/privacy.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <h1><i class="bi bi-shield-lock me-2"></i>Privacy Policy</h1>
+        <p>How DriveEasy Sdn. Bhd. collects, uses, and protects your personal data in compliance with the Malaysia Personal Data Protection Act 2010 (PDPA).</p>
+    </div>
+</section>
+
+<!-- Main Content -->
+<div class="content-section">
+    <div class="last-updated">
+        <span><strong>Effective Date:</strong> January 1, 2026</span>
+        <span><strong>Last Updated:</strong> December 2026</span>
+        <span><strong>Jurisdiction:</strong> Malaysia (PDPA 2010)</span>
+    </div>
+
+    <div class="info-box">
+        <i class="bi bi-info-circle-fill me-2"></i>
+        <strong>Your Privacy Matters:</strong> DriveEasy Sdn. Bhd. ("DriveEasy", "we", "our", or "us") is committed to safeguarding your personal information when you browse vehicles, list cars for sale, submit bids, or book test drives on our platform.
+    </div>
+
+    <h2 class="section-title">1. Information We Collect</h2>
+    <p class="content-text">
+        To provide a reliable used-car marketplace and test-drive scheduling service, we collect the following categories of personal data:
+    </p>
+
+    <table class="data-table">
+        <thead>
+        <tr>
+            <th style="width: 28%;">Category</th>
+            <th style="width: 42%;">Data Collected</th>
+            <th style="width: 30%;">Purpose</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td><strong>Account &amp; Profile Data</strong></td>
+            <td>Username, email address, encrypted password, phone number, and residential/mailing address.</td>
+            <td>Account registration, authentication, and buyer-seller communication.</td>
+        </tr>
+        <tr>
+            <td><strong>Vehicle Listing Data</strong></td>
+            <td>Car make, model, registration year, mileage, asking price (RM), vehicle description, and uploaded photos.</td>
+            <td>Publishing and displaying active car listings to prospective buyers.</td>
+        </tr>
+        <tr>
+            <td><strong>Bidding &amp; Transaction Data</strong></td>
+            <td>Bid amounts (RM), bid timestamps, bid status (Pending, Accepted, Rejected, Withdrawn), and seller remarks.</td>
+            <td>Facilitating transparent price negotiations and marking sold vehicles.</td>
+        </tr>
+        <tr>
+            <td><strong>Test Drive Booking Data</strong></td>
+            <td>Preferred appointment date, time slot, special notes, and admin approval status.</td>
+            <td>Preventing double-bookings and coordinating physical vehicle inspections.</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2 class="section-title">2. How We Use Your Information</h2>
+    <ul class="content-list">
+        <li>Create and manage your registered DriveEasy buyer or seller account.</li>
+        <li>Publish your car listings and display them in public search results while active.</li>
+        <li>Process and notify you of incoming bids, bid acceptances/rejections, and test drive appointment updates via in-app notifications.</li>
+        <li>Prevent fraudulent bidding, duplicate test-drive time slot conflicts, and unauthorized account access.</li>
+        <li>Maintain platform integrity, moderate listings, and respond to customer support inquiries.</li>
+    </ul>
+
+    <h2 class="section-title">3. Information Sharing &amp; Disclosure</h2>
+    <p class="content-text">
+        We do <strong>not</strong> sell, rent, or trade your personal data to third-party marketing agencies. Information is only shared under the following circumstances:
+    </p>
+    <ul class="content-list">
+        <li><strong>Public Listings:</strong> Your username and vehicle details are visible to visitors browsing active listings. Your email and phone number are not publicly exposed on search cards.</li>
+        <li><strong>Bidding &amp; Test Drive Coordination:</strong> When you submit a bid or book a test drive, the vehicle seller and platform administrators can view your username and contact details to coordinate the viewing or finalize the sale.</li>
+        <li><strong>Legal Compliance:</strong> We may disclose information if required by Malaysian law, court order, or law enforcement authorities (such as PDRM or JPJ investigations).</li>
+    </ul>
+
+    <h2 class="section-title">4. Data Security &amp; Retention</h2>
+    <div class="highlight-box">
+        <i class="bi bi-lock-fill me-2"></i>
+        <strong>Security Measures:</strong> All user passwords are hashed using industry-standard <strong>BCrypt encryption</strong> before database storage. Session management enforces single active session controls and CSRF protection on state-changing requests.
+    </div>
+    <p class="content-text">
+        We retain your account profile, listing history, and bid records for as long as your account remains active or as needed to resolve disputes and comply with applicable Malaysian statutory retention requirements.
+    </p>
+
+    <h2 class="section-title">5. Your Rights Under PDPA 2010</h2>
+    <p class="content-text">
+        Under Malaysia's Personal Data Protection Act 2010, you have the right to:
+    </p>
+    <ul class="content-list">
+        <li><strong>Access &amp; Review:</strong> View your personal details, listed cars, bids, and test drive history anytime via your User Dashboard.</li>
+        <li><strong>Correction:</strong> Update your email, phone number, address, or password directly through the <em>Edit Profile</em> page.</li>
+        <li><strong>Deactivation &amp; Withdrawal:</strong> Deactivate or delete your active car listings, withdraw pending bids, or request account deactivation by contacting our support team.</li>
+    </ul>
+
+    <div class="contact-box">
+        <h3>Questions About Your Privacy?</h3>
+        <p class="text-muted mb-2">
+            If you have any questions regarding this Privacy Policy or wish to exercise your data protection rights, please contact our Data Protection Officer:
+        </p>
+        <p class="mb-3">
+            <strong>DriveEasy Sdn. Bhd.</strong> &bull; Johor Bahru, Malaysia<br>
+            Email: <a href="mailto:info@driveeasy.com">info@driveeasy.com</a> &bull; Phone: +60 12-345 6789
+        </p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a th:href="@{/}" class="back-btn"><i class="bi bi-house me-2"></i>Back to Home</a>
+            <a th:href="@{/terms-and-conditions}" class="back-btn" style="background: #374151;"><i class="bi bi-file-earmark-text me-2"></i>Terms &amp; Conditions</a>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

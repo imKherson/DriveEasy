@@ -1,0 +1,71 @@
+.custom-navbar {
+            background-color: #ffffff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 16px 48px;
+        }
+
+        .navbar-brand-custom {
+            font-size: 26px;
+            padding: 0px 15px;
+            font-weight: bold;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: -3;
+        }
+
+        .navbar-brand-custom i {
+            font-size: 28px;
+            background: linear-gradient(90deg, #00c6ff, #0099ff, #0072ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-link-custom {
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+            color: #1f2937;
+            font-size: 16px;
+            font-weight: 500;
+            padding: 15px 20px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            background: transparent;
+        }
+
+        .nav-link-custom:hover {
+            background: linear-gradient(90deg, #00c6ff, #0099ff, #0072ff);
+            color: #ffffff !important;
+            box-shadow: 0 4px 12px rgba(0, 114, 255, 0.3);
+        }
+        .dropdown-toggle-custom {
+            color: #1f2937;
+            font-size: 16px;
+            font-weight: 500;
+        }
+        .profile-header {
+                background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
+                color: white;
+                padding: 60px 0;
+                border-radius: 16px;
+                margin-bottom: 40px;
+            }
+            .profile-avatar {
+                width: 120px;
+                height: 120px;
+                border-radius: 50%;
+                background: white;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 48px;
+                color: #667eea;
+                margin: 0 auto 20px;
+                border: 5px solid rgba(255, 255, 255, 0.3);
+            }
+            .info-card {
+                border: none;
+                border-radius: 12px;
+            }

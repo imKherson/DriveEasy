@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - DriveEasy Motors</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/home.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<!-- 分栏式英雄区（左侧快捷入口 + 右侧3页渐隐自动轮播） -->
+<section class="hero-wrapper">
+    <div class="container">
+        <div class="row g-4 align-items-stretch">
+
+            <!-- 左侧：Sell Faster & Find Great Deals 卡片 -->
+            <div class="col-lg-4">
+                <div class="quick-action-card">
+                    <h2>Sell Faster &amp;<br>Find Great Deals</h2>
+                    <p class="subtitle">Direct buyer-to-seller marketplace with zero middleman fees.</p>
+
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <a th:href="@{/cars/add}" class="btn-hero-sell">
+                                SELL
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a th:href="@{/cars/search}" class="btn-hero-find">
+                                FIND
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧：3页自动滚动横幅 -->
+            <div class="col-lg-8">
+                <div id="heroBannerCarousel"
+                     class="carousel slide carousel-fade hero-carousel"
+                     data-bs-ride="carousel"
+                     data-bs-interval="4000"
+                     data-bs-pause="hover">
+
+                    <!-- 底部指示器圆点 -->
+                    <div class="carousel-indicators">
+                        <button type="button" data-bs-target="#heroBannerCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+                        <button type="button" data-bs-target="#heroBannerCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+                        <button type="button" data-bs-target="#heroBannerCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+                    </div>
+
+                    <div class="carousel-inner">
+
+                        <!-- Slide 1: 默认 Find Your Dream Car -->
+                        <div class="carousel-item active">
+                            <div class="hero-slide"
+                                 style="background-image: url('https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=1400&q=80');">
+                                <div class="hero-slide-content">
+                                    <span class="hero-badge-pill bg-info text-dark">WELCOME TO DRIVEEASY</span>
+                                    <h1>Find Your Dream Car</h1>
+                                    <p>Explore a wide selection of quality used cars at DriveEasy Motors</p>
+                                    <div class="d-flex gap-2 flex-wrap">
+                                        <a th:href="@{/cars/search}" class="btn btn-light fw-semibold px-4 py-2">
+                                            <i class="bi bi-search me-1"></i> Browse Cars
+                                        </a>
+                                        <a th:href="@{/cars/add}" class="btn btn-outline-light fw-semibold px-4 py-2">
+                                            <i class="bi bi-plus-circle me-1"></i> Sell Your Car
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Slide 2: 新发布车 (New Arrival) -->
+                        <div class="carousel-item">
+                            <div class="hero-slide"
+                                 th:style="${latestCar != null && latestCar.imageUrl != null} ?
+                                           'background-image: url(' + ${latestCar.imageUrl} + ');' :
+                                           'background-image: url(\'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1400&q=80\');'">
+                                <div class="hero-slide-content">
+                                    <span class="hero-badge-pill bg-warning text-dark">
+                                        <i class="bi bi-stars me-1"></i>JUST LISTED
+                                    </span>
+
+                                    <th:block th:if="${latestCar != null}">
+                                        <h2 th:text="${latestCar.registrationYear + ' ' + latestCar.make + ' ' + latestCar.model}">2024 Toyota Camry</h2>
+                                        <p>
+                                            Fresh arrival at <strong>RM <span th:text="${#numbers.formatDecimal(latestCar.price, 0, 'COMMA', 0, 'POINT')}">85,000</span></strong>
+                                            <span th:if="${latestCar.mileage != null}"> &bull; <span th:text="${#numbers.formatInteger(latestCar.mileage, 0, 'COMMA')}">15,000</span> km</span>
+                                        </p>
+                                        <a th:href="@{/cars/detail/{id}(id=${latestCar.id})}" class="btn btn-warning fw-bold px-4 py-2 text-dark">
+                                            <i class="bi bi-eye me-1"></i> View New Arrival
+                                        </a>
+                                    </th:block>
+
+                                    <th:block th:if="${latestCar == null}">
+                                        <h2>Fresh Arrivals Daily</h2>
+                                        <p>Be the first to bid or book a test drive on newly listed vehicles.</p>
+                                        <a th:href="@{/cars/search}" class="btn btn-warning fw-bold px-4 py-2 text-dark">
+                                            <i class="bi bi-search me-1"></i> Explore Latest Cars
+                                        </a>
+                                    </th:block>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Slide 3: 热门车 (Popular / Hot Car) -->
+                        <div class="carousel-item">
+                            <div class="hero-slide"
+                                 th:style="${popularCar != null && popularCar.imageUrl != null} ?
+                                           'background-image: url(' + ${popularCar.imageUrl} + ');' :
+                                           'background-image: url(\'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=1400&q=80\');'">
+                                <div class="hero-slide-content">
+                                    <span class="hero-badge-pill bg-danger text-white">
+                                        <i class="bi bi-fire me-1"></i>HOT &amp; TRENDING
+                                    </span>
+
+                                    <th:block th:if="${popularCar != null}">
+                                        <h2 th:text="${popularCar.registrationYear + ' ' + popularCar.make + ' ' + popularCar.model}">2023 BMW M340i</h2>
+                                        <p>
+                                            High buyer interest &bull; Asking <strong>RM <span th:text="${#numbers.formatDecimal(popularCar.price, 0, 'COMMA', 0, 'POINT')}">198,000</span></strong>
+                                        </p>
+                                        <div class="d-flex gap-2 flex-wrap">
+                                            <a th:href="@{/cars/detail/{id}(id=${popularCar.id})}" class="btn btn-danger fw-bold px-4 py-2">
+                                                <i class="bi bi-cash-stack me-1"></i> Place Your Bid
+                                            </a>
+                                            <a th:href="@{/testDrives/book/{id}(id=${popularCar.id})}" class="btn btn-outline-light fw-semibold px-4 py-2">
+                                                <i class="bi bi-calendar-check me-1"></i> Book Test Drive
+                                            </a>
+                                        </div>
+                                    </th:block>
+
+                                    <th:block th:if="${popularCar == null}">
+                                        <h2>Top Rated &amp; Most Bid Cars</h2>
+                                        <p>Discover the most sought-after vehicles on DriveEasy right now.</p>
+                                        <a th:href="@{/cars/search}" class="btn btn-danger fw-bold px-4 py-2">
+                                            <i class="bi bi-fire me-1"></i> Browse Hot Cars
+                                        </a>
+                                    </th:block>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- 左右白色圆形切换按钮 -->
+                    <button class="carousel-control-prev" type="button" data-bs-target="#heroBannerCarousel" data-bs-slide="prev">
+                        <span class="carousel-arrow-circle" aria-hidden="true">
+                            <i class="bi bi-chevron-left"></i>
+                        </span>
+                        <span class="visually-hidden">Previous</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#heroBannerCarousel" data-bs-slide="next">
+                        <span class="carousel-arrow-circle" aria-hidden="true">
+                            <i class="bi bi-chevron-right"></i>
+                        </span>
+                        <span class="visually-hidden">Next</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- Featured Cars 列表区 -->
+<div class="container my-5">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">Featured Cars</h2>
+        <p class="text-muted">Browse our latest verified listings</p>
+    </div>
+
+    <div th:if="${cars.isEmpty()}" class="text-center py-5">
+        <i class="bi bi-car-front text-muted" style="font-size: 4rem;"></i>
+        <h4 class="mt-3 text-muted">No active cars available at the moment</h4>
+        <a th:href="@{/cars/add}" class="btn btn-primary mt-2">Post the First Car</a>
+    </div>
+
+    <div class="row" th:if="${!cars.isEmpty()}">
+        <div class="col-md-4 mb-4" th:each="car : ${cars}">
+            <div class="card car-card h-100 shadow-sm">
+                <img th:if="${car.imageUrl != null}"
+                     th:src="${car.imageUrl}"
+                     class="card-img-top car-image"
+                     th:alt="${car.make + ' ' + car.model}">
+                <img th:unless="${car.imageUrl != null}"
+                     src="https://via.placeholder.com/400x200?text=No+Image"
+                     class="card-img-top car-image"
+                     alt="No image">
+
+                <div class="card-body">
+                    <h5 class="card-title" th:text="${car.make + ' ' + car.model}">Car Name</h5>
+                    <p class="text-muted mb-2">
+                        <i class="bi bi-calendar me-1"></i>
+                        <span th:text="${car.registrationYear}">Year</span>
+                    </p>
+                    <p class="text-muted mb-3" th:if="${car.mileage != null}">
+                        <i class="bi bi-speedometer me-1"></i>
+                        <span th:text="${#numbers.formatInteger(car.mileage, 0, 'COMMA')}">0</span> km
+                    </p>
+                    <h4 class="text-primary mb-3">
+                        RM <span th:text="${#numbers.formatDecimal(car.price, 0, 'COMMA', 2, 'POINT')}">Price</span>
+                    </h4>
+                    <a th:href="@{/cars/detail/{id}(id=${car.id})}" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-eye me-2"></i>View Details
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

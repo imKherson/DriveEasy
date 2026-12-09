@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${car.make + ' ' + car.model} + ' - DriveEasy Motors'">Car Detail</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <style>
+        .gallery-main-img {
+            height: 400px;
+            object-fit: cover;
+        }
+        .thumb-strip {
+            display: flex;
+            gap: 10px;
+            padding: 12px;
+            background: #f8fafc;
+            overflow-x: auto;
+        }
+        .thumb-item {
+            width: 76px;
+            height: 54px;
+            object-fit: cover;
+            border-radius: 6px;
+            cursor: pointer;
+            opacity: 0.65;
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+        .thumb-item:hover,
+        .thumb-item.active-thumb {
+            opacity: 1;
+            border-color: #0072ff;
+            transform: scale(1.04);
+        }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container my-5">
+    <div class="mb-4">
+        <a th:href="@{/cars/search}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Back to Browse Cars
+        </a>
+    </div>
+
+    <!-- Flash Messages -->
+    <div th:if="${message}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        <span th:text="${message}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="row">
+        <!-- 左侧：多图轮播画廊 -->
+        <div class="col-md-6 mb-4" th:with="gallery=${car.allImageUrls}">
+            <div class="card position-relative overflow-hidden shadow-sm">
+
+                <!-- 无图片兜底 -->
+                <img th:if="${gallery.isEmpty()}"
+                     src="https://via.placeholder.com/600x400?text=No+Image"
+                     class="card-img-top gallery-main-img"
+                     alt="No image">
+
+                <!-- 有图片时渲染轮播 -->
+                <div th:if="${!gallery.isEmpty()}" id="carGalleryCarousel" class="carousel slide" data-bs-ride="false">
+                    <div class="carousel-inner">
+                        <div class="carousel-item"
+                             th:each="imgUrl, iterStat : ${gallery}"
+                             th:classappend="${iterStat.first} ? 'active'">
+                            <img th:src="${imgUrl}"
+                                 class="d-block w-100 gallery-main-img"
+                                 th:alt="${car.make + ' ' + car.model + ' photo ' + (iterStat.index + 1)}">
+                        </div>
+                    </div>
+
+                    <!-- 多于1张图时显示左右切换箭头 -->
+                    <th:block th:if="${gallery.size() > 1}">
+                        <button class="carousel-control-prev" type="button" data-bs-target="#carGalleryCarousel" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon bg-dark bg-opacity-50 rounded-circle p-3" aria-hidden="true"></span>
+                            <span class="visually-hidden">Previous</span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#carGalleryCarousel" data-bs-slide="next">
+                            <span class="carousel-control-next-icon bg-dark bg-opacity-50 rounded-circle p-3" aria-hidden="true"></span>
+                            <span class="visually-hidden">Next</span>
+                        </button>
+
+                        <!-- 右下角图片张数提示 -->
+                        <span class="badge bg-dark bg-opacity-75 position-absolute bottom-0 end-0 m-3 px-2 py-1" style="z-index: 3;">
+                            <i class="bi bi-images me-1"></i><span th:text="${gallery.size()}">1</span> Photos
+                        </span>
+                    </th:block>
+                </div>
+
+                <!-- SOLD 醒目角标 -->
+                <div th:if="${car.status == 'SOLD'}" class="position-absolute top-0 end-0 m-3" style="z-index: 4;">
+                    <span class="badge bg-danger fs-5 px-3 py-2 shadow">SOLD</span>
+                </div>
+
+                <!-- 底部缩略图导航条（多于1张图时显示） -->
+                <div class="thumb-strip border-top" th:if="${gallery.size() > 1}">
+                    <img th:each="imgUrl, iterStat : ${gallery}"
+                         th:src="${imgUrl}"
+                         th:data-bs-target="'#carGalleryCarousel'"
+                         th:data-bs-slide-to="${iterStat.index}"
+                         th:classappend="${iterStat.first} ? 'active-thumb'"
+                         class="thumb-item"
+                         alt="Thumbnail">
+                </div>
+            </div>
+
+            <div class="card mt-3 shadow-sm" th:if="${car.description != null && !car.description.isEmpty()}">
+                <div class="card-body">
+                    <h5><i class="bi bi-file-text me-2"></i>Description</h5>
+                    <p class="text-muted mb-0" th:text="${car.description}">Description</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧：车辆参数与操作 -->
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="card-title" th:text="${car.make + ' ' + car.model}">Car Name</h2>
+
+                    <h3 class="text-primary mb-4">
+                        RM <span th:text="${#numbers.formatDecimal(car.price, 0, 'COMMA', 2, 'POINT')}">Price</span>
+                    </h3>
+
+                    <table class="table">
+                        <tbody>
+                        <tr>
+                            <th width="40%"><i class="bi bi-calendar me-2"></i>Year</th>
+                            <td th:text="${car.registrationYear}">Year</td>
+                        </tr>
+                        <tr th:if="${car.mileage != null}">
+                            <th><i class="bi bi-speedometer me-2"></i>Mileage</th>
+                            <td><span th:text="${#numbers.formatInteger(car.mileage, 0, 'COMMA')}">0</span> km</td>
+                        </tr>
+                        <tr>
+                            <th><i class="bi bi-person me-2"></i>Seller</th>
+                            <td th:text="${car.seller.username}">Seller</td>
+                        </tr>
+                        <tr>
+                            <th><i class="bi bi-check-circle me-2"></i>Status</th>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${car.status == 'ACTIVE' ? 'bg-success' : (car.status == 'SOLD' ? 'bg-danger' : 'bg-secondary')}"
+                                      th:text="${car.status}">Status</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Action Buttons -->
+                    <div class="d-grid gap-2" sec:authorize="isAuthenticated()" th:if="${car.status == 'ACTIVE'}">
+                        <a th:href="@{/testDrives/book/{id}(id=${car.id})}"
+                           class="btn btn-primary btn-lg">
+                            <i class="bi bi-calendar-check me-2"></i>Book Test Drive
+                        </a>
+                        <a th:href="@{/submitBid/submit/{id}(id=${car.id})}"
+                           class="btn btn-success btn-lg">
+                            <i class="bi bi-cash me-2"></i>Submit Bid
+                        </a>
+                    </div>
+
+                    <div class="alert alert-danger mt-3 mb-0" th:if="${car.status == 'SOLD'}">
+                        <i class="bi bi-bag-check-fill me-2"></i>
+                        <strong>Sold Out!</strong> This vehicle has already been sold.
+                    </div>
+
+                    <div sec:authorize="!isAuthenticated()" class="alert alert-info mt-3" th:if="${car.status == 'ACTIVE'}">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Please <a th:href="@{/login}">login</a> to book test drive or submit bid
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Similar Cars -->
+    <div class="mt-5">
+        <h4>Similar Cars</h4>
+        <p class="text-muted">Browse other <span th:text="${car.make}">Make</span> vehicles</p>
+        <a th:href="@{/cars/search(make=${car.make})}" class="btn btn-outline-primary">
+            View More <span th:text="${car.make}">Make</span> Cars
+        </a>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // 联动缩略图高亮状态
+    const carouselEl = document.getElementById('carGalleryCarousel');
+    if (carouselEl) {
+        carouselEl.addEventListener('slid.bs.carousel', function (event) {
+            const thumbs = document.querySelectorAll('.thumb-item');
+            thumbs.forEach((t, idx) => {
+                t.classList.toggle('active-thumb', idx === event.to);
+            });
+        });
+    }
+</script>
+</body>
+</html>

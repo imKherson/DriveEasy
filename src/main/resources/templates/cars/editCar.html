@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Car - DriveEasy Motors</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <style>
+    .form-container {
+        max-width: 800px;
+        margin: 40px auto;
+    }
+    .section-title {
+        background: linear-gradient(90deg, #00c6ff, #0072ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: bold;
+        font-size: 1.5rem;
+        margin-top: 30px;
+        margin-bottom: 20px;
+    }
+    .current-image {
+        max-width: 100%;
+        max-height: 300px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+    }
+    .image-preview {
+        max-width: 100%;
+        max-height: 300px;
+        margin-top: 10px;
+        border-radius: 8px;
+        display: none;
+    }
+    .btn-update {
+        background: linear-gradient(90deg, #00c6ff, #0072ff);
+        color: white;
+        padding: 12px 40px;
+        font-weight: 600;
+    }
+    .btn-update:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 114, 255, 0.3);
+        color: white;
+    }
+  </style>
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container form-container">
+  <div class="mb-4">
+    <a th:href="@{/users/myCar}" class="btn btn-secondary">
+      <i class="bi bi-arrow-left me-2"></i>Back to My Cars
+    </a>
+  </div>
+  <div class="text-center mb-5">
+    <h1 class="display-5 fw-bold">Edit Car Listing</h1>
+    <p class="lead text-muted">Update your car details</p>
+  </div>
+
+  <div class="card shadow">
+    <div class="card-body p-5">
+      <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+
+      <!-- 主编辑表单 -->
+      <form id="editCarForm" th:action="@{/cars/edit/{id}(id=${car.id})}" th:object="${car}" method="post" enctype="multipart/form-data">
+        <h5 class="section-title">
+          <i class="bi bi-info-circle me-2"></i>Basic Information
+        </h5>
+
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label for="make" class="form-label fw-bold">Make *</label>
+            <input type="text" class="form-control" id="make" th:field="*{make}"
+                   placeholder="e.g., Toyota, Honda, BMW" required>
+          </div>
+          <div class="col-md-6">
+            <label for="model" class="form-label fw-bold">Model *</label>
+            <input type="text" class="form-control" id="model" th:field="*{model}"
+                   placeholder="e.g., Camry, Civic, X5" required>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label for="registrationYear" class="form-label fw-bold">Registration Year *</label>
+            <input type="number" class="form-control" id="registrationYear" th:field="*{registrationYear}"
+                   placeholder="2020" min="1900" max="2026" required>
+          </div>
+          <div class="col-md-6">
+            <label for="price" class="form-label fw-bold">Price (RM) *</label>
+            <input type="number" class="form-control" id="price" th:field="*{price}"
+                   placeholder="50000" step="0.01" min="0.01" required>
+          </div>
+        </div>
+
+        <h5 class="section-title">
+          <i class="bi bi-clipboard-data me-2"></i>Additional Details
+        </h5>
+
+        <div class="mb-3">
+          <label for="mileage" class="form-label fw-bold">Mileage (km)</label>
+          <input type="number" class="form-control" id="mileage" th:field="*{mileage}"
+                 placeholder="50000" step="100" min="0">
+        </div>
+
+        <div class="mb-4">
+          <label for="description" class="form-label fw-bold">Description</label>
+          <textarea class="form-control" id="description" th:field="*{description}"
+                    rows="5" placeholder="Describe your car's condition, features, service history, etc..."></textarea>
+        </div>
+
+        <h5 class="section-title">
+          <i class="bi bi-camera me-2"></i>Car Photo
+        </h5>
+
+        <div class="mb-3" th:if="${car.imageUrl != null}">
+          <label class="form-label fw-bold">Current Photo</label>
+          <div>
+            <img th:src="${car.imageUrl}" class="current-image" alt="Current car image">
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="imageFiles" class="form-label fw-bold">Car Photos (Up to 5 images)</label>
+          <input type="file" class="form-control" id="imageFiles" name="imageFiles" accept="image/*" multiple>
+          <small class="text-muted">Hold Ctrl / Cmd to select up to 5 photos (Exterior, Interior, Dashboard). First photo will be the cover.</small>
+        </div>
+
+        <div class="alert alert-info">
+          <i class="bi bi-info-circle-fill me-2"></i>
+          <strong>Current Status:</strong>
+          <span class="badge"
+                th:classappend="${car.status == 'ACTIVE'} ? 'bg-success' : 'bg-secondary'"
+                th:text="${car.status}">Status</span>
+        </div>
+      </form>
+
+      <!-- 操作按钮栏（独立于主表单之外，支持安全的 POST 操作） -->
+      <div class="d-flex gap-3 flex-wrap align-items-center mt-4">
+        <button type="submit" form="editCarForm" class="btn btn-update">
+          <i class="bi bi-check-circle me-2"></i>Update Car
+        </button>
+        <a th:href="@{/users/myCar}" class="btn btn-outline-secondary">
+          <i class="bi bi-x-circle me-2"></i>Cancel
+        </a>
+
+        <div class="ms-auto d-flex gap-2">
+          <form th:if="${car.status == 'ACTIVE'}"
+                th:action="@{/cars/deactivate/{id}(id=${car.id})}"
+                method="post" class="d-inline"
+                onsubmit="return confirm('Are you sure you want to deactivate this listing?')">
+            <button type="submit" class="btn btn-outline-warning">
+              <i class="bi bi-pause-circle me-2"></i>Deactivate
+            </button>
+          </form>
+
+          <form th:if="${car.status == 'INACTIVE'}"
+                th:action="@{/cars/user/activate/{id}(id=${car.id})}"
+                method="post" class="d-inline"
+                onsubmit="return confirm('Are you sure you want to activate this listing?')">
+            <button type="submit" class="btn btn-outline-success">
+              <i class="bi bi-play-circle me-2"></i>Activate
+            </button>
+          </form>
+
+          <form th:action="@{/cars/delete/{id}(id=${car.id})}"
+                method="post" class="d-inline"
+                onsubmit="return confirm('Are you sure you want to delete this car? This action cannot be undone!')">
+            <button type="submit" class="btn btn-outline-danger">
+              <i class="bi bi-trash me-2"></i>Delete
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  function previewImage(event) {
+      const preview = document.getElementById('imagePreview');
+      const file = event.target.files[0];
+      if (file) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+              preview.src = e.target.result;
+              preview.style.display = 'block';
+          };
+          reader.readAsDataURL(file);
+      }
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Cars - DriveEasy Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link rel="stylesheet" th:href="@{/css/admin-modern.css}">
+</head>
+<body>
+
+<div class="admin-shell">
+  <div th:replace="~{fragments/adminSidebar :: sidebar('cars')}"></div>
+
+  <main class="admin-main">
+    <div th:replace="~{fragments/adminSidebar :: topbar}"></div>
+
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+      <div class="page-header-block mb-0">
+        <h1>Manage Cars</h1>
+        <p>Review all vehicle listings, moderate availability, and monitor sold inventory</p>
+      </div>
+      <a th:href="@{/cars/add}" class="btn btn-primary rounded-pill px-4 fw-semibold">
+        <i class="bi bi-plus-lg me-1"></i>Post New Car
+      </a>
+    </div>
+
+    <div th:if="${message}" class="alert alert-primary alert-dismissible fade show rounded-3 border-0 shadow-sm" role="alert">
+      <i class="bi bi-check-circle-fill me-2"></i><span th:text="${message}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show rounded-3 border-0 shadow-sm" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${error}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- 黑、白、蓝统计卡片 -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="hero-kpi-card kpi-dark">
+          <div class="kpi-top-row">
+            <span>Total Vehicles</span>
+            <span class="kpi-icon-circle"><i class="bi bi-car-front-fill"></i></span>
+          </div>
+          <div class="kpi-big-number" th:text="${cars != null ? cars.size() : 0}">0</div>
+          <div class="kpi-sub-text">All listings in database</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="hero-kpi-card kpi-blue">
+          <div class="kpi-top-row">
+            <span>Active Listings</span>
+            <span class="kpi-icon-circle"><i class="bi bi-check-circle-fill"></i></span>
+          </div>
+          <div class="kpi-big-number" th:text="${cars != null ? #lists.size(cars.?[status == 'ACTIVE']) : 0}">0</div>
+          <div class="kpi-sub-text">Visible on marketplace</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="hero-kpi-card kpi-white">
+          <div class="kpi-top-row">
+            <span>Sold / Inactive</span>
+            <span class="kpi-icon-circle"><i class="bi bi-bag-check-fill"></i></span>
+          </div>
+          <div class="kpi-big-number" th:text="${cars != null ? #lists.size(cars.?[status != 'ACTIVE']) : 0}">0</div>
+          <div class="kpi-sub-text">Closed deals or hidden cars</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 车辆列表表格 -->
+    <div class="table-panel-card">
+      <div class="table-panel-header">
+        <h6 class="fw-bold mb-0">Vehicle Inventory</h6>
+        <span class="badge bg-light text-dark border" th:text="${(cars != null ? cars.size() : 0) + ' vehicles'}">0 vehicles</span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table modern-table mb-0">
+          <thead>
+          <tr>
+            <th>Vehicle</th>
+            <th>Year &amp; Mileage</th>
+            <th>Price (RM)</th>
+            <th>Seller</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:if="${cars == null || cars.isEmpty()}">
+            <td colspan="6" class="text-center py-5 text-muted">No vehicles found</td>
+          </tr>
+          <tr th:each="car : ${cars}">
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <img th:src="${car.imageUrl != null ? car.imageUrl : 'https://via.placeholder.com/80x55?text=Car'}"
+                     alt="Car"
+                     style="width: 68px; height: 46px; object-fit: cover; border-radius: 8px; border: 1px solid #e5e7eb;">
+                <div>
+                  <a th:href="@{/cars/detail/{id}(id=${car.id})}"
+                     class="fw-bold text-dark text-decoration-none"
+                     th:text="${car.make + ' ' + car.model}">BMW 330i</a>
+                  <div class="small text-muted" th:text="'ID #' + ${car.id}">ID #1</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="fw-semibold" th:text="${car.registrationYear}">2023</div>
+              <div class="small text-muted" th:if="${car.mileage != null}">
+                <span th:text="${#numbers.formatInteger(car.mileage, 0, 'COMMA')}">0</span> km
+              </div>
+            </td>
+            <td class="fw-bold text-primary">
+              RM <span th:text="${#numbers.formatDecimal(car.price, 0, 'COMMA', 2, 'POINT')}">0.00</span>
+            </td>
+            <td th:text="${car.seller != null ? car.seller.username : '-'}">seller</td>
+            <td>
+                            <span class="badge rounded-pill"
+                                  th:classappend="${car.status == 'ACTIVE' ? 'bg-primary' : (car.status == 'SOLD' ? 'bg-dark' : 'bg-secondary')}"
+                                  th:text="${car.status}">ACTIVE</span>
+            </td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
+                <a th:href="@{/cars/detail/{id}(id=${car.id})}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">View</a>
+                <a th:href="@{/cars/edit/{id}(id=${car.id})}" class="btn btn-sm btn-outline-primary rounded-pill px-3">Edit</a>
+
+                <form th:if="${car.status == 'INACTIVE'}" th:action="@{/admin/activate-car/{id}(id=${car.id})}" method="post" class="d-inline">
+                  <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3">Activate</button>
+                </form>
+                <form th:if="${car.status == 'ACTIVE'}" th:action="@{/admin/deactivate-car/{id}(id=${car.id})}" method="post" class="d-inline">
+                  <button type="submit" class="btn btn-sm btn-outline-dark rounded-pill px-3">Deactivate</button>
+                </form>
+
+                <form th:action="@{/cars/delete/{id}(id=${car.id})}" method="post" class="d-inline">
+                  <button type="submit" class="btn btn-sm btn-dark rounded-pill px-3"
+                          onclick="return confirm('Permanently delete this car listing?')">
+                    Delete
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script th:inline="javascript">
+  function markAllNotificationsRead(event) {
+      event.stopPropagation();
+      const csrfHeader = /*[[${_csrf.headerName}]]*/ 'X-CSRF-TOKEN';
+      const csrfToken = /*[[${_csrf.token}]]*/ '';
+      fetch('/notifications/mark-all-read', { method: 'POST', headers: { [csrfHeader]: csrfToken } })
+          .then(res => { if (res.ok) { const b = document.getElementById('notifBadge'); if (b) b.remove(); } });
+  }
+</script>
+</body>
+</html>

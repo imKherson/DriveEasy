@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Test Drives - DriveEasy Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link rel="stylesheet" th:href="@{/css/admin-modern.css}">
+</head>
+<body>
+
+<div class="admin-shell">
+  <div th:replace="~{fragments/adminSidebar :: sidebar('testDrives')}"></div>
+
+  <main class="admin-main">
+    <div th:replace="~{fragments/adminSidebar :: topbar}"></div>
+
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+      <div class="page-header-block mb-0">
+        <h1>Manage Test Drives</h1>
+        <p>Review pending test drive appointments and approve showroom time slots</p>
+      </div>
+      <a th:href="@{/admin/all-testDrive}" class="btn btn-dark rounded-pill px-4 fw-semibold">
+        <i class="bi bi-calendar3 me-1"></i>View All History
+      </a>
+    </div>
+
+    <div th:if="${message}" class="alert alert-primary alert-dismissible fade show rounded-3 border-0 shadow-sm" role="alert">
+      <i class="bi bi-check-circle-fill me-2"></i><span th:text="${message}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show rounded-3 border-0 shadow-sm" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${error}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- 试驾列表表格 -->
+    <div class="table-panel-card">
+      <div class="table-panel-header">
+        <h6 class="fw-bold mb-0">Pending Test Drive Requests</h6>
+        <span class="badge bg-primary rounded-pill" th:text="${(testDrives != null ? testDrives.size() : 0) + ' pending'}">0 pending</span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table modern-table mb-0">
+          <thead>
+          <tr>
+            <th>ID</th>
+            <th>Vehicle</th>
+            <th>Customer</th>
+            <th>Date &amp; Time</th>
+            <th>Notes</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:if="${testDrives == null || testDrives.isEmpty()}">
+            <td colspan="7" class="text-center py-5 text-muted">No pending test drive requests</td>
+          </tr>
+          <tr th:each="td : ${testDrives}">
+            <td class="text-muted fw-semibold" th:text="'#' + ${td.id}">#1</td>
+            <td>
+              <a th:href="@{/cars/detail/{id}(id=${td.car.id})}"
+                 class="fw-bold text-dark text-decoration-none"
+                 th:text="${td.car.make + ' ' + td.car.model}">Car</a>
+            </td>
+            <td>
+              <div class="fw-semibold" th:text="${td.user.username}">Buyer</div>
+              <div class="small text-muted" th:text="${td.user.phoneNumber}">012-3456789</div>
+            </td>
+            <td>
+              <div class="fw-semibold" th:text="${td.appointmentDate}">2026-12-12</div>
+              <div class="small text-primary fw-semibold" th:text="${td.appointmentTime}">10:00</div>
+            </td>
+            <td style="max-width: 220px;">
+              <div class="small text-muted text-truncate" th:text="${td.notes != null && !td.notes.isEmpty() ? td.notes : '-'}">-</div>
+            </td>
+            <td>
+              <span class="badge rounded-pill bg-primary" th:text="${td.status}">PENDING</span>
+            </td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
+                <form th:action="@{/admin/approve-testDrive/{id}(id=${td.id})}" method="post" class="d-inline">
+                  <input type="hidden" name="remarks" value="Approved by Admin">
+                  <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3">
+                    Approve
+                  </button>
+                </form>
+                <form th:action="@{/admin/reject-testDrive/{id}(id=${td.id})}" method="post" class="d-inline">
+                  <input type="hidden" name="remarks" value="Slot unavailable">
+                  <button type="submit" class="btn btn-sm btn-outline-dark rounded-pill px-3"
+                          onclick="return confirm('Reject this test drive request?')">
+                    Reject
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script th:inline="javascript">
+  function markAllNotificationsRead(event) {
+      event.stopPropagation();
+      const csrfHeader = /*[[${_csrf.headerName}]]*/ 'X-CSRF-TOKEN';
+      const csrfToken = /*[[${_csrf.token}]]*/ '';
+      fetch('/notifications/mark-all-read', { method: 'POST', headers: { [csrfHeader]: csrfToken } })
+          .then(res => { if (res.ok) { const b = document.getElementById('notifBadge'); if (b) b.remove(); } });
+  }
+</script>
+</body>
+</html>

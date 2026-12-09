@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Profile - DriveEasy Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link rel="stylesheet" th:href="@{/css/admin-modern.css}">
+</head>
+<body>
+
+<div class="admin-shell">
+  <!-- 左侧固定导航栏（高亮 Admin Profile） -->
+  <div th:replace="~{fragments/adminSidebar :: sidebar('profile')}"></div>
+
+  <!-- 右侧主内容区 -->
+  <main class="admin-main">
+    <div th:replace="~{fragments/adminSidebar :: topbar}"></div>
+
+    <div class="page-header-block">
+      <h1>Admin Profile</h1>
+      <p>Manage your administrator contact information and security credentials</p>
+    </div>
+
+    <!-- Flash Messages -->
+    <div th:if="${message}" class="alert alert-primary alert-dismissible fade show rounded-3 border-0 shadow-sm" role="alert">
+      <i class="bi bi-check-circle-fill me-2"></i><span th:text="${message}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show rounded-3 border-0 shadow-sm" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${error}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="row g-4">
+      <!-- 左侧：管理员身份概览卡片（黑 + 蓝现代风格） -->
+      <div class="col-lg-4">
+        <div class="hero-kpi-card kpi-dark d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex align-items-center gap-3 mb-4">
+              <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold fs-4"
+                   style="width: 58px; height: 58px;">
+                <span th:text="${#strings.toUpperCase(#strings.substring(user.username, 0, 1))}">A</span>
+              </div>
+              <div>
+                <h4 class="fw-bold mb-1 text-white" th:text="${user.username}">admin</h4>
+                <span class="badge bg-primary rounded-pill px-3">
+                                    <i class="bi bi-shield-lock-fill me-1"></i><span th:text="${user.role}">ADMIN</span>
+                                </span>
+              </div>
+            </div>
+
+            <div class="border-top border-secondary border-opacity-25 pt-3 small">
+              <div class="d-flex justify-content-between py-2">
+                <span class="text-secondary">Account ID</span>
+                <span class="fw-semibold text-white" th:text="'#' + ${user.id}">#1</span>
+              </div>
+              <div class="d-flex justify-content-between py-2">
+                <span class="text-secondary">Status</span>
+                <span class="text-info fw-semibold" th:text="${user.isActive ? 'Active' : 'Inactive'}">Active</span>
+              </div>
+              <div class="d-flex justify-content-between py-2">
+                <span class="text-secondary">Email</span>
+                <span class="text-white text-truncate ms-2" style="max-width: 180px;" th:text="${user.email}">admin@driveeasy.com</span>
+              </div>
+              <div class="d-flex justify-content-between py-2">
+                <span class="text-secondary">Phone</span>
+                <span class="text-white" th:text="${user.phoneNumber != null ? user.phoneNumber : '-'}">0123456789</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧：编辑资料表单 + 修改密码表单 -->
+      <div class="col-lg-8">
+        <!-- 1. 基本信息表单 -->
+        <div class="module-card mb-4" style="height: auto;">
+          <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+            <div class="module-icon-dark"><i class="bi bi-person-lines-fill"></i></div>
+            <div>
+              <h5 class="fw-bold mb-0">Account Details</h5>
+              <small class="text-muted">Update your contact email, phone number, and office address</small>
+            </div>
+          </div>
+
+          <form th:action="@{/admin/profile/update}" method="post">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small text-muted">Username (Read-only)</label>
+                <input type="text" class="form-control bg-light" th:value="${user.username}" readonly>
+              </div>
+
+              <div class="col-md-6">
+                <label for="email" class="form-label fw-semibold small">Email Address *</label>
+                <input type="email" class="form-control" id="email" name="email"
+                       th:value="${user.email}" required>
+              </div>
+
+              <div class="col-md-6">
+                <label for="phoneNumber" class="form-label fw-semibold small">Phone Number</label>
+                <input type="text" class="form-control" id="phoneNumber" name="phoneNumber"
+                       th:value="${user.phoneNumber}" placeholder="e.g., 012-3456789">
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small text-muted">Role</label>
+                <input type="text" class="form-control bg-light" th:value="${user.role}" readonly>
+              </div>
+
+              <div class="col-12">
+                <label for="address" class="form-label fw-semibold small">Office / Mailing Address</label>
+                <textarea class="form-control" id="address" name="address" rows="2"
+                          th:text="${user.address}" placeholder="Enter address..."></textarea>
+              </div>
+
+              <div class="col-12 text-end pt-2">
+                <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                  <i class="bi bi-check2 me-1"></i>Save Changes
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- 2. 修改密码表单 -->
+        <div class="module-card" style="height: auto;">
+          <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+            <div class="module-icon-dark"><i class="bi bi-key-fill"></i></div>
+            <div>
+              <h5 class="fw-bold mb-0">Security &amp; Password</h5>
+              <small class="text-muted">Ensure your administrator account uses a strong password</small>
+            </div>
+          </div>
+
+          <form th:action="@{/admin/profile/change-password}" method="post">
+            <div class="row g-3">
+              <div class="col-12">
+                <label for="currentPassword" class="form-label fw-semibold small">Current Password *</label>
+                <input type="password" class="form-control" id="currentPassword" name="currentPassword" required>
+              </div>
+
+              <div class="col-md-6">
+                <label for="newPassword" class="form-label fw-semibold small">New Password *</label>
+                <input type="password" class="form-control" id="newPassword" name="newPassword"
+                       minlength="6" placeholder="At least 6 characters" required>
+              </div>
+
+              <div class="col-md-6">
+                <label for="confirmPassword" class="form-label fw-semibold small">Confirm New Password *</label>
+                <input type="password" class="form-control" id="confirmPassword" name="confirmPassword"
+                       minlength="6" required>
+              </div>
+
+              <div class="col-12 text-end pt-2">
+                <button type="submit" class="btn btn-dark rounded-pill px-4 fw-semibold">
+                  <i class="bi bi-shield-check me-1"></i>Update Password
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script th:inline="javascript">
+  function markAllNotificationsRead(event) {
+      event.stopPropagation();
+      const csrfHeader = /*[[${_csrf.headerName}]]*/ 'X-CSRF-TOKEN';
+      const csrfToken = /*[[${_csrf.token}]]*/ '';
+      fetch('/notifications/mark-all-read', { method: 'POST', headers: { [csrfHeader]: csrfToken } })
+          .then(res => { if (res.ok) { const b = document.getElementById('notifBadge'); if (b) b.remove(); } });
+  }
+</script>
+</body>
+</html>

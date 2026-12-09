@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<!-- 通知铃铛复用组件 -->
+<th:block th:fragment="notificationBell">
+    <li class="nav-item dropdown me-2" sec:authorize="isAuthenticated()">
+        <a class="nav-link position-relative text-dark fs-5" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" title="Notifications">
+            <i class="bi bi-bell"></i>
+            <span id="notifBadge"
+                  th:if="${unreadNotificationCount != null && unreadNotificationCount > 0}"
+                  th:text="${unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}"
+                  class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                  style="font-size: 0.65rem;">0</span>
+        </a>
+        <div class="dropdown-menu dropdown-menu-end shadow border-0 p-0" style="width: 340px; max-height: 420px; overflow-y: auto;">
+            <div class="d-flex justify-content-between align-items-center px-3 py-2 bg-light border-bottom">
+                <span class="fw-bold small">Notifications</span>
+                <button type="button"
+                        th:if="${unreadNotificationCount != null && unreadNotificationCount > 0}"
+                        onclick="markAllNotificationsRead(event)"
+                        class="btn btn-link btn-sm p-0 text-decoration-none"
+                        style="font-size: 0.78rem;">
+                    Mark all read
+                </button>
+            </div>
+
+            <div th:if="${recentNotifications == null || recentNotifications.isEmpty()}" class="text-center py-4 text-muted small">
+                <i class="bi bi-bell-slash fs-4 d-block mb-1"></i>
+                No notifications yet
+            </div>
+
+            <div th:if="${recentNotifications != null && !recentNotifications.isEmpty()}" class="list-group list-group-flush">
+                <a th:each="notif : ${recentNotifications}"
+                   th:href="@{/notifications/read/{id}(id=${notif.id})}"
+                   class="list-group-item list-group-item-action py-2 px-3"
+                   th:classappend="${!notif.isRead} ? 'bg-primary bg-opacity-10' : ''">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong class="small text-dark" th:text="${notif.title}">Title</strong>
+                        <span th:if="${!notif.isRead}" class="badge bg-primary rounded-pill" style="font-size: 0.6rem;">New</span>
+                    </div>
+                    <p class="mb-1 small text-muted" style="line-height: 1.3;" th:text="${notif.message}">Message</p>
+                    <small class="text-secondary" style="font-size: 0.72rem;"
+                           th:text="${#temporals.format(notif.createdAt, 'dd MMM HH:mm')}">Time</small>
+                </a>
+            </div>
+        </div>
+    </li>
+
+    <script sec:authorize="isAuthenticated()" th:inline="javascript">
+        function markAllNotificationsRead(event) {
+            event.stopPropagation();
+            const csrfHeader = /*[[${_csrf.headerName}]]*/ 'X-CSRF-TOKEN';
+            const csrfToken = /*[[${_csrf.token}]]*/ '';
+            fetch('/notifications/mark-all-read', {
+                method: 'POST',
+                headers: { [csrfHeader]: csrfToken }
+            }).then(res => {
+                if (res.ok) {
+                    const badge = document.getElementById('notifBadge');
+                    if (badge) badge.remove();
+                    document.querySelectorAll('.list-group-item.bg-primary').forEach(el => {
+                        el.classList.remove('bg-primary', 'bg-opacity-10');
+                    });
+                }
+            });
+        }
+    </script>
+</th:block>
+
+<!-- 1. 前台通用导航栏（三栏对称居中 + 幽灵滑动胶囊特效） -->
+<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-light glass-navbar sticky-top">
+    <div class="container-fluid position-relative">
+        <!-- 左侧品牌 Logo -->
+        <a class="navbar-brand fw-bolder fs-4 d-flex align-items-center gap-2" th:href="@{/}" style="color: #0072ff; letter-spacing: -0.5px;">
+            <span class="d-inline-flex align-items-center justify-content-center rounded-3 text-white"
+                  style="width: 32px; height: 32px; background: linear-gradient(135deg, #0072ff, #00c6ff); font-size: 0.95rem;">
+                <i class="bi bi-car-front-fill"></i>
+            </span>
+            <span>DriveEasy</span>
+        </a>
+
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <!-- 中间绝对居中菜单 + 幽灵滑块 -->
+            <ul class="navbar-nav mx-auto align-items-lg-center ghost-nav-group" id="ghostNavGroup">
+                <!-- 幽灵滑动胶囊背景 -->
+                <div class="nav-ghost-pill" id="navGhostPill"></div>
+
+                <li class="nav-item">
+                    <a class="nav-link ghost-nav-link" th:href="@{/}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link ghost-nav-link" th:href="@{/cars/search}">Browse Cars</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link ghost-nav-link" th:href="@{/about}">About Us</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link ghost-nav-link" th:href="@{/contact}">Contact Us</a>
+                </li>
+            </ul>
+
+            <!-- 右侧通知铃铛与用户胶囊按钮 -->
+            <ul class="navbar-nav align-items-lg-center" style="gap: 12px;">
+                <th:block th:replace="~{fragments/navbar :: notificationBell}"></th:block>
+
+                <!-- 已登录状态 -->
+                <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
+                    <a class="nav-link dropdown-toggle d-inline-flex align-items-center gap-2 bg-light border rounded-pill px-3 py-1 text-dark fw-semibold"
+                       href="#" role="button" data-bs-toggle="dropdown" style="font-size: 0.9rem;">
+                        <i class="bi bi-person-circle text-primary"></i>
+                        <span sec:authentication="name">User</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 p-2 mt-2" style="min-width: 215px;">
+                        <li sec:authorize="hasRole('USER')">
+                            <a class="dropdown-item rounded-3 py-2" th:href="@{/users/dashboard}">
+                                <i class="bi bi-speedometer2 me-2 text-primary"></i>Dashboard
+                            </a>
+                        </li>
+                        <li sec:authorize="hasRole('ADMIN')">
+                            <a class="dropdown-item rounded-3 py-2" th:href="@{/admin/dashboard}">
+                                <i class="bi bi-shield-check me-2 text-primary"></i>Admin Dashboard
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li>
+                            <a class="dropdown-item rounded-3 py-2" th:href="@{/users/profile}">
+                                <i class="bi bi-person me-2"></i>Profile
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item rounded-3 py-2" th:href="@{/users/myCar}">
+                                <i class="bi bi-car-front me-2"></i>My Cars
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item rounded-3 py-2" th:href="@{/users/myTestDrive}">
+                                <i class="bi bi-calendar-check me-2"></i>My Test Drives
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item rounded-3 py-2" th:href="@{/users/myBid}">
+                                <i class="bi bi-cash-coin me-2"></i>My Bids
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item rounded-3 py-2" th:href="@{/users/receiveBid}">
+                                <i class="bi bi-inbox me-2"></i>Received Bids
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li>
+                            <form th:action="@{/logout}" method="post" class="px-1 py-1">
+                                <button type="submit" class="btn btn-sm btn-danger w-100 rounded-pill">
+                                    <i class="bi bi-box-arrow-right me-1"></i>Logout
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- 未登录状态 -->
+                <li class="nav-item" sec:authorize="!isAuthenticated()">
+                    <a class="btn btn-outline-primary rounded-pill px-4 fw-semibold btn-sm" th:href="@{/login}">Login</a>
+                </li>
+                <li class="nav-item" sec:authorize="!isAuthenticated()">
+                    <a class="btn btn-primary rounded-pill px-4 fw-semibold btn-sm" th:href="@{/register}">Register</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 幽灵滑块动态跟随脚本 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const navGroup = document.getElementById('ghostNavGroup');
+            const pill = document.getElementById('navGhostPill');
+            if (!navGroup || !pill) return;
+
+            const links = navGroup.querySelectorAll('.ghost-nav-link');
+            const currentPath = window.location.pathname;
+            let activeLink = null;
+
+            // 自动匹配当前访问页面作为默认停留项
+            links.forEach(link => {
+                const href = link.getAttribute('href');
+                if (href === currentPath || (href !== '/' && currentPath.startsWith(href))) {
+                    activeLink = link;
+                    link.classList.add('is-active');
+                }
+            });
+
+            function movePillTo(target, instant = false) {
+                if (!target || window.innerWidth < 992) {
+                    pill.style.opacity = '0';
+                    return;
+                }
+                const groupRect = navGroup.getBoundingClientRect();
+                const linkRect = target.getBoundingClientRect();
+
+                if (instant) {
+                    pill.style.transition = 'none';
+                } else {
+                    pill.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), width 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease';
+                }
+
+                pill.style.width = `${linkRect.width}px`;
+                pill.style.transform = `translateX(${linkRect.left - groupRect.left}px)`;
+                pill.style.opacity = '1';
+
+                if (instant) {
+                    // 触发重绘后恢复平滑动画
+                    pill.offsetHeight;
+                    pill.style.transition = '';
+                }
+            }
+
+            // 初始定位到当前激活页面
+            if (activeLink) {
+                movePillTo(activeLink, true);
+            }
+
+            // 鼠标悬停时幽灵滑块丝滑滑动到目标项
+            links.forEach(link => {
+                link.addEventListener('mouseenter', () => {
+                    movePillTo(link);
+                });
+            });
+
+            // 鼠标离开菜单区后，滑回当前页或渐隐
+            navGroup.addEventListener('mouseleave', () => {
+                if (activeLink) {
+                    movePillTo(activeLink);
+                } else {
+                    pill.style.opacity = '0';
+                }
+            });
+
+            // 窗口缩放时重新校准坐标
+            window.addEventListener('resize', () => {
+                if (activeLink) movePillTo(activeLink, true);
+            });
+        });
+    </script>
+</nav>
+
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search Cars - DriveEasy Motors</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <link rel="stylesheet" th:href="@{/css/search.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<!-- 居中圆角卡片式 3 页自动轮播横幅 -->
+<section class="search-hero-wrapper">
+  <div class="container">
+    <div id="searchBannerCarousel"
+         class="carousel slide carousel-fade search-hero-carousel"
+         data-bs-ride="carousel"
+         data-bs-interval="4000"
+         data-bs-pause="hover">
+
+      <!-- 底部指示器圆点 -->
+      <div class="carousel-indicators">
+        <button type="button" data-bs-target="#searchBannerCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+        <button type="button" data-bs-target="#searchBannerCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+        <button type="button" data-bs-target="#searchBannerCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+      </div>
+
+      <div class="carousel-inner">
+
+        <!-- Slide 1: Search a car that interests you -->
+        <div class="carousel-item active">
+          <div class="search-hero-slide"
+               style="background-image: url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=1600&q=80');">
+            <div class="search-hero-content">
+              <span class="search-hero-badge bg-info text-dark">DRIVEEASY INVENTORY</span>
+              <h1>Search a car that interests you</h1>
+              <p>Find your perfect car with our detailed filters</p>
+              <div class="d-flex gap-2 flex-wrap">
+                <a href="#searchFilterSection" class="btn btn-light fw-semibold px-4 py-2">
+                  <i class="bi bi-search me-1"></i> Filter Cars
+                </a>
+                <a th:href="@{/cars/add}" class="btn btn-outline-light fw-semibold px-4 py-2">
+                  <i class="bi bi-plus-circle me-1"></i> Sell Your Car
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 2: 新发布车 (New Arrival) -->
+        <div class="carousel-item">
+          <div class="search-hero-slide"
+               th:style="${latestCar != null && latestCar.imageUrl != null} ?
+                         'background-image: url(' + ${latestCar.imageUrl} + ');' :
+                         'background-image: url(\'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1600&q=80\');'">
+            <div class="search-hero-content">
+              <span class="search-hero-badge bg-warning text-dark">
+                <i class="bi bi-stars me-1"></i>JUST LISTED
+              </span>
+
+              <th:block th:if="${latestCar != null}">
+                <h2 th:text="${latestCar.registrationYear + ' ' + latestCar.make + ' ' + latestCar.model}">2025 Honda Civic</h2>
+                <p>
+                  Fresh arrival at <strong>RM <span th:text="${#numbers.formatDecimal(latestCar.price, 0, 'COMMA', 0, 'POINT')}">95,000</span></strong>
+                  <span th:if="${latestCar.mileage != null}"> &bull; <span th:text="${#numbers.formatInteger(latestCar.mileage, 0, 'COMMA')}">12,000</span> km</span>
+                </p>
+                <a th:href="@{/cars/detail/{id}(id=${latestCar.id})}" class="btn btn-warning fw-bold px-4 py-2 text-dark">
+                  <i class="bi bi-eye me-1"></i> View New Arrival
+                </a>
+              </th:block>
+
+              <th:block th:if="${latestCar == null}">
+                <h2>Fresh Arrivals Daily</h2>
+                <p>Be the first to bid or book a test drive on newly listed vehicles.</p>
+                <a th:href="@{/cars/add}" class="btn btn-warning fw-bold px-4 py-2 text-dark">
+                  <i class="bi bi-plus-circle me-1"></i> Post Your Car
+                </a>
+              </th:block>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 3: 热门车 (Popular / Hot Car) -->
+        <div class="carousel-item">
+          <div class="search-hero-slide"
+               th:style="${popularCar != null && popularCar.imageUrl != null} ?
+                         'background-image: url(' + ${popularCar.imageUrl} + ');' :
+                         'background-image: url(\'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=1600&q=80\');'">
+            <div class="search-hero-content">
+              <span class="search-hero-badge bg-danger text-white">
+                <i class="bi bi-fire me-1"></i>HOT &amp; TRENDING
+              </span>
+
+              <th:block th:if="${popularCar != null}">
+                <h2 th:text="${popularCar.registrationYear + ' ' + popularCar.make + ' ' + popularCar.model}">2023 BMW 330i</h2>
+                <p>
+                  High buyer interest &bull; Asking <strong>RM <span th:text="${#numbers.formatDecimal(popularCar.price, 0, 'COMMA', 0, 'POINT')}">188,000</span></strong>
+                </p>
+                <div class="d-flex gap-2 flex-wrap">
+                  <a th:href="@{/cars/detail/{id}(id=${popularCar.id})}" class="btn btn-danger fw-bold px-4 py-2">
+                    <i class="bi bi-cash-stack me-1"></i> Place Your Bid
+                  </a>
+                  <a th:href="@{/testDrives/book/{id}(id=${popularCar.id})}" class="btn btn-outline-light fw-semibold px-4 py-2">
+                    <i class="bi bi-calendar-check me-1"></i> Book Test Drive
+                  </a>
+                </div>
+              </th:block>
+
+              <th:block th:if="${popularCar == null}">
+                <h2>Top Rated &amp; Most Bid Cars</h2>
+                <p>Discover the most sought-after vehicles on DriveEasy right now.</p>
+                <a href="#searchFilterSection" class="btn btn-danger fw-bold px-4 py-2">
+                  <i class="bi bi-fire me-1"></i> Browse Hot Cars
+                </a>
+              </th:block>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 左右白色圆形切换箭头 -->
+      <button class="carousel-control-prev" type="button" data-bs-target="#searchBannerCarousel" data-bs-slide="prev">
+        <span class="carousel-arrow-circle" aria-hidden="true">
+          <i class="bi bi-chevron-left"></i>
+        </span>
+        <span class="visually-hidden">Previous</span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#searchBannerCarousel" data-bs-slide="next">
+        <span class="carousel-arrow-circle" aria-hidden="true">
+          <i class="bi bi-chevron-right"></i>
+        </span>
+        <span class="visually-hidden">Next</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<div class="container mb-5" id="searchFilterSection">
+  <!-- Search Filters - Inline Design -->
+  <div class="filter-card p-3 mb-4">
+    <form th:action="@{/cars/search}" method="get">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <!-- Make -->
+        <div style="min-width: 150px;">
+          <input type="text" class="form-control" id="make" name="make"
+                 th:value="${searchMake}" placeholder="Make (e.g., BMW)">
+        </div>
+
+        <!-- Model -->
+        <div style="min-width: 150px;">
+          <input type="text" class="form-control" id="model" name="model"
+                 th:value="${searchModel}" placeholder="Model (e.g., M8)">
+        </div>
+
+        <!-- Year Dropdown -->
+        <div style="min-width: 120px;">
+          <select class="form-select" id="minYear" name="minYear">
+            <option value="">Min Year</option>
+            <option th:each="year : ${#numbers.sequence(2026, 1990)}"
+                    th:value="${year}"
+                    th:text="${year}"
+                    th:selected="${minYear != null && minYear == year}">Year</option>
+          </select>
+        </div>
+
+        <!-- Price Range Dropdown -->
+        <div style="min-width: 180px;">
+          <select class="form-select" id="maxPrice" name="maxPrice">
+            <option value="">Max Price</option>
+            <option value="20000" th:selected="${maxPrice != null && maxPrice == 20000}">Under RM20k</option>
+            <option value="50000" th:selected="${maxPrice != null && maxPrice == 50000}">Under RM50k</option>
+            <option value="100000" th:selected="${maxPrice != null && maxPrice == 100000}">Under RM100k</option>
+            <option value="200000" th:selected="${maxPrice != null && maxPrice == 200000}">Under RM200k</option>
+            <option value="500000" th:selected="${maxPrice != null && maxPrice == 500000}">Under RM500k</option>
+          </select>
+        </div>
+
+        <!-- Search Button -->
+        <button type="submit" class="btn btn-primary px-4">
+          <i class="bi bi-search me-1"></i>Search
+        </button>
+
+        <!-- Clear Filters Button -->
+        <a th:href="@{/cars/search}" class="btn btn-outline-secondary">
+          <i class="bi bi-x-circle me-1"></i>Clear Filters
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Search Results Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4>Available Cars</h4>
+    <span class="text-muted">
+      <i class="bi bi-car-front me-1"></i>
+      <span th:text="${cars.size()}">0</span> cars found
+    </span>
+  </div>
+
+  <!-- No Results -->
+  <div th:if="${cars.isEmpty()}" class="text-center py-5">
+    <i class="bi bi-search text-muted" style="font-size: 4rem;"></i>
+    <h4 class="mt-3 text-muted">No cars match your criteria</h4>
+    <p class="text-muted">Try adjusting your search filters</p>
+  </div>
+
+  <!-- Search Results Grid -->
+  <div class="row" th:if="${!cars.isEmpty()}">
+    <div class="col-md-4 mb-4" th:each="car : ${cars}">
+      <div class="card car-card h-100 shadow-sm">
+        <img th:if="${car.imageUrl != null}"
+             th:src="${car.imageUrl}"
+             class="card-img-top car-image"
+             th:alt="${car.make + ' ' + car.model}">
+        <img th:unless="${car.imageUrl != null}"
+             src="https://via.placeholder.com/400x200?text=No+Image"
+             class="card-img-top car-image"
+             alt="No image">
+
+        <div class="card-body">
+          <h5 class="card-title" th:text="${car.make + ' ' + car.model}">Car Name</h5>
+          <p class="text-muted mb-2">
+            <i class="bi bi-calendar me-1"></i>
+            <span th:text="${car.registrationYear}">Year</span>
+          </p>
+          <p class="text-muted mb-3" th:if="${car.mileage != null}">
+            <i class="bi bi-speedometer me-1"></i>
+            <span th:text="${#numbers.formatInteger(car.mileage, 0, 'COMMA')}">0</span> km
+          </p>
+          <h4 class="text-primary mb-3">
+            RM <span th:text="${#numbers.formatDecimal(car.price, 0, 'COMMA', 2, 'POINT')}">Price</span>
+          </h4>
+          <a th:href="@{/cars/detail/{id}(id=${car.id})}" class="btn btn-outline-primary w-100">
+            <i class="bi bi-eye me-2"></i>View Details
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
